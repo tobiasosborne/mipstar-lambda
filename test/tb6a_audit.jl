@@ -159,7 +159,7 @@ if tb6a_runs("tb6a_schemas")
     end
 end
 
-tb6a_audit_elapsed = round(time() - tb6a_started; digits=3)   # the audit proper: testsets (1) and (2)
+tb6a_audit_elapsed = (time() - tb6a_started)   # the audit proper: testsets (1) and (2)
 
 if tb6a_runs("tb6a_require_image")
     @testset "TB6a (3) the _require_image cost at dimensions 142 and 179, level 5 (briefs/43 addendum risk)" begin
@@ -239,8 +239,8 @@ if tb6a_runs("tb6a_require_image")
     end
 end
 
-tb6a_elapsed = round(time() - tb6a_started; digits=3)
-println("TB6a audit wall seconds (testsets 1-2) = ", tb6a_audit_elapsed, "; with the _require_image measurement = ", tb6a_elapsed,
+tb6a_elapsed = (time() - tb6a_started)
+println("TB6a audit wall seconds (testsets 1-2) = ", round(tb6a_audit_elapsed; digits=3), "; with the _require_image measurement = ", round(tb6a_elapsed; digits=3),
         " (DESIGN 11.6 target < 1 s; measured in-suite 2.5 s, first-use compilation of the Pauli maps and guards; the gate is the calibrated ratio CALIBRATED_GATES.tb6a_audit, brief 80 D2)")
 if TB6A_TARGET in ("all", "tb6a_gate")
     # verdicts/tb6-r1.md O2 (brief 80 D2): the absolute 5 s wall (1.8x headroom over the quiet 2.765 s) broke the
@@ -248,7 +248,7 @@ if TB6A_TARGET in ("all", "tb6a_gate")
     # over the quiet ratio 5.76; the runner's loaded ratio was 4.25) plus an absolute ceiling its load cannot reach.
     gate = calibrated_gate(:tb6a_audit, tb6a_audit_elapsed)
     println("MUTATION_EXPECTED_RULE tb6a_gate ratio<", gate.K, " => ", gate.ratio_ok, "; wall<", gate.ceiling, " => ", gate.wall_ok)
-    @testset "TB6a in-suite audit calibrated gate: body / kernel < $(gate.K) (measured $(round(gate.ratio; digits=2)); $(tb6a_audit_elapsed) s, ceiling $(gate.ceiling) s; the 1 s design target is missed by first-use compilation)" begin
+    @testset "TB6a in-suite audit calibrated gate: body / kernel < $(gate.K) (measured $(round(gate.ratio; digits=2)); $(round(tb6a_audit_elapsed; digits=3)) s, ceiling $(gate.ceiling) s; the 1 s design target is missed by first-use compilation)" begin
         @test gate.ratio_ok
         @test gate.wall_ok
     end
