@@ -317,6 +317,7 @@ function _rung(mutant::Mutant)
         "TB6A_TARGET", mutant.target)
     startswith(mutant.target, "tb6b_") && return (:tb6b, "tb6b_introspect.jl",
         "TB6B_TARGET", mutant.target)
+    startswith(mutant.target, "tb7b_") && return (:tb7b, "tb7b_live_dispatch.jl", "TB7B_TARGET", mutant.target)
     startswith(mutant.target, "tb7_") && return (:tb7, "tb7_compress.jl",
         "TB7_TARGET", mutant.target)
     startswith(mutant.target, "tb5_") && return (:tb5, "tb5_repeat.jl",

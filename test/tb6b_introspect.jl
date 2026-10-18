@@ -634,7 +634,7 @@ if tb6b_runs("tb6b_E")
         @test accepted == 256
         TB6B_LOG[:E_transcript_seconds] = (time() - started)
         println("MUTATION_EXPECTED_RULE tb6b_E literal_rejected=", length(literal_rejected), "/116 operative=", P_operative, " draws=", accepted, "/256 leaves=", leaves_total)
-        println("TB6b-E transcript seconds = ", TB6B_LOG[:E_transcript_seconds], " (target < 15)")
+        println("TB6b-E transcript seconds = ", round(TB6B_LOG[:E_transcript_seconds]; digits=3), " (target < 15)")
     end
 end
 
@@ -753,7 +753,7 @@ if tb6b_runs("tb6b_M")
         println("MUTATION_EXPECTED_RULE T6-view-swap typed_reject=", !typed_swapped[1], " detyped_reject=", !decide(inst.decider, 2, xd, yd, swapped_aA, swapped_aB))
         TB6B_LOG[:M_transcript_seconds] = (time() - started)
         println("MUTATION_EXPECTED_RULE tb6b_M literal_rejected=", length(literal_rejected), "/128 draws=", accepted, "/512 prefix_branch=", seen_prefix_branch)
-        println("TB6b-M transcript seconds = ", TB6B_LOG[:M_transcript_seconds], " (8 directed + 512 seeded + 128 literal; target < 20)")
+        println("TB6b-M transcript seconds = ", round(TB6B_LOG[:M_transcript_seconds]; digits=3), " (8 directed + 512 seeded + 128 literal; target < 20)")
     end
 end
 

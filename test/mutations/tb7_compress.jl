@@ -2,6 +2,14 @@
 # the PadMachine terminal walk. Every target is a standalone TB7 testset;
 # runner N8 credits only an assertion failure after an unmutated baseline.
 const TB7_MUTANTS = (
+    # TB7b (brief 102, session 10): at (8,2,1) the introspection tests DISPATCH inside Compress, so corrupted
+    # transcripts are rejected by the Pauli decider and by the equal-types consistency test; drop either verdict.
+    Mutant("TB7 M7b-pauli-verdict-dropped pauli_decide_result_discarded", "src/introspect/intro_decider.jl",
+           "        push!(verdicts, pauli_decide(p, tA, x, tB, y, a, b))",
+           "        pauli_decide(p, tA, x, tB, y, a, b)", "tb7b_corrupt", "pauli_edges_rejected=false"),
+    Mutant("TB7 M7b-consistency-dropped equal_types_accept_unequal_answers", "src/introspect/intro_decider.jl",
+           "        push!(verdicts, a == b)",
+           "        push!(verdicts, true)", "tb7b_corrupt", "selfloops_rejected=false"),
     Mutant("TB7 M7-pcp-header-positive matching_headers_claim_content", "src/compress/answer_reduce.jl",
            "encodes_status = instance_is_D1 && width_ok ? \"NOT_EVALUABLE\" : \"FAIL\"",
            "encodes_status = instance_is_D1 && width_ok ? \"PASS\" : \"FAIL\"", "tb7_review"),
@@ -70,9 +78,10 @@ const TB7_MUTANTS = (
            "dependencies=deps, hash=quote_hash(out.sampler)",
            "dependencies=deps, hash=\"0000000000000000\"",
            "tb7_replay_binding"),
+    # Brief 102: the binding pair now also appears in `(b::BoundReplay)(term)`; anchor the deletion to `_verify_own`.
     Mutant("TB7 M7-replay-unbound facts_and_children_not_checked", "src/certificates.jl",
-           "    binding = _replay_binding(node)\n    passed(binding) || return binding\n",
-           "",
+           "    binding = _replay_binding(node)\n    passed(binding) || return binding\n    result = try\n",
+           "    result = try\n",
            "tb7_replay_binding"),
     # verdicts/tb7-r1.md T7-1 (brief 93 F): eligibility with an undischarged premise; row 11 and row 7 as literals.
     Mutant("TB7 M7-audit-eligible-unevaluable not_evaluable_counts_as_discharged", "src/policy/policy.jl",

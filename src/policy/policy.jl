@@ -51,6 +51,14 @@ Base.show(io::IO, p::ToyPolicy) = print(io, "ToyPolicy(intro ", p.intro_tuple, "
 "DESIGN 12.5's TB7 tuple: intro (2,1,1); AR (2^11, 1, 11, 6, 16); mu = gamma = tau = c' = 1; repetitions 2; child fuel R."
 const TB7_TOY_POLICY = ToyPolicy(; intro_tuple=PauliTuple(2, 1, 1), pcp_tuple=PCPParams(2048, 11, 1, 11, 6, 16, 1),
                                  mu=1, gamma=1, tau=1, c_prime=1 // 1, repetitions=2, child_fuel=0)
+"""
+DESIGN 12.5's TB7b tuple (brief 102, session 10): TB7 with the TB6b-M Pauli tuple (8,2,1), so M_I = 4 and
+Q_I = M_I log2 q_I = 12 >= s_0(N) = 9. The F_2^Q wire embedding of the nine-bit input space holds, so the
+introspection decider DISPATCHES on every oriented pair of G^intro inside the composed Compress (TB7 at
+(2,1,1) has Q_I = 2 < 9 and dispatches nothing; verdicts/tb7-r1.md T7-6). Everything else is TB7's.
+"""
+const TB7B_TOY_POLICY = ToyPolicy(; intro_tuple=PauliTuple(8, 2, 1), pcp_tuple=PCPParams(2048, 11, 1, 11, 6, 16, 1),
+                                  mu=1, gamma=1, tau=1, c_prime=1 // 1, repetitions=2, child_fuel=0)
 
 policy_mu(::ProductionPolicy) = nothing
 policy_mu(p::ToyPolicy) = p.mu

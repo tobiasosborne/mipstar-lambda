@@ -622,8 +622,11 @@ function intro_dispatch_census(body, n::Int)
         fired = try
             intro_decide_traced(body, n, l, Bool[], r, Bool[], answer(l), answer(r))[3]
         catch error
-            error isa ArgumentError || rethrow()
-            Symbol[:dispatched_then_threw]      # a test was reached (and refused the census's empty questions)
+            # A reached test either refuses the census's schematic questions (ArgumentError) or indexes the
+            # schematic answer beyond its length (BoundsError, e.g. without the Q >= s(N) guard): both mean a
+            # test was DISPATCHED (brief 102: M7-embedding-guard-dropped used to escape as an error).
+            error isa Union{ArgumentError,BoundsError} || rethrow()
+            Symbol[:dispatched_then_threw]
         end
         dispatched += any(f -> f != :membership, fired)
         if is_pauli_label(l) && is_pauli_label(r)

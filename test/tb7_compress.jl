@@ -290,8 +290,16 @@ if tb7_runs("tb7_policy_red")
         for status in (:NOT_EVALUABLE, :VACUOUS, :NOT_EXECUTED, :FAIL)
             audit = M7.toy_contract_audit_node([PolicyPredicate("missing production premise", status; owner="critic")])
             @test !passed(audit.replay(C.term))
+            # Brief 102: the replay re-derives `pending` from the sealed predicates, so it refuses even when the
+            # constructor's `failed` list is wrong; the FACTS themselves must name the undischarged premise and the
+            # display must withhold eligibility (M7-audit-eligible-unevaluable survived on the replay verdict alone).
+            @test audit.facts.failed == ["missing production premise"]
+            @test occursin("theorem contracts NOT invoked", audit.facts.display)
+            @test occursin("missing production premise = $(status)", audit.facts.display)
         end
-        @test passed(M7.toy_contract_audit_node([PolicyPredicate("every premise discharged", :PASS)]).replay(C.term))
+        discharged = M7.toy_contract_audit_node([PolicyPredicate("every premise discharged", :PASS)])
+        @test passed(discharged.replay(C.term))
+        @test isempty(discharged.facts.failed) && occursin("may be invoked", discharged.facts.display)
         fx = M7.frontend_fixture()
         D1 = v1.payload.decider
         sigma1 = description_size(D1)
@@ -382,9 +390,17 @@ if tb7_runs("tb7_intro_dispatch")
         dispatched = 0
         pauli_fired = 0
         for (l, r) in edges
-            bit, _, fired = intro_decide_traced(body, 2, l, falses(6), r, falses(6), answer(l), answer(r))
+            # Brief 102: a dispatched test that refuses the census's empty questions throws; that IS a dispatch and
+            # must count as one, as in `intro_dispatch_census` (M7-embedding-guard-dropped escaped as an error).
+            bit, fired = try
+                b, _, f = intro_decide_traced(body, 2, l, falses(6), r, falses(6), answer(l), answer(r))
+                (b, f)
+            catch error
+                error isa Union{ArgumentError,BoundsError} || rethrow()
+                (false, Symbol[:dispatched_then_threw])
+            end
             dispatched += !isempty(fired)
-            pauli_fired += :pauli in fired
+            pauli_fired += (:pauli in fired) || (:dispatched_then_threw in fired && M7.is_pauli_label(l) && M7.is_pauli_label(r))
             @test !bit
         end
         @test dispatched == 0 && pauli_fired == 0

@@ -62,4 +62,7 @@ started = time()
     tb7_started = time()
     include("tb7_compress.jl")
     println("TB7 test-body wall seconds = ", round(time() - tb7_started; digits=3), " (calibrated ratio gate: tb7_total)")
+    tb7b_started = time()
+    include("tb7b_live_dispatch.jl")
+    println("TB7b test-body wall seconds = ", round(time() - tb7b_started; digits=3), " (ungated; brief 102 session 10 -- a K awaits a critic's quiet measurement)")
 end

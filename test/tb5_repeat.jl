@@ -640,7 +640,7 @@ if tb5_runs("tb5_repeat")
         @test meter.child_calls == 81
         metered = tb5_find(R.certificate, :MeteredCalls)
         @test length(metered) >= 3 && all(m.grade == CHECKED for m in metered)   # S^rep, S^anch, the typed anchor
-        println("TB5 (f) warm construction seconds = ", TB5_LOG[:construction_seconds],
+        println("TB5 (f) warm construction seconds = ", round(TB5_LOG[:construction_seconds]; digits=3),
                 " (DESIGN 10.3 gate < 2); total bytes allocated during construction MiB = ", TB5_LOG[:construction_alloc_MiB],
                 "; peak RSS delta MiB = ", TB5_LOG[:construction_peak_rss_delta_MiB],
                 "; GC live-heap delta MiB = ", TB5_LOG[:construction_live_delta_MiB])
@@ -798,7 +798,7 @@ if tb5_runs("tb5_transcripts")
                             frame_components(t.as), frame_components(t.bs)) == (false, [])
         println("MUTATION_EXPECTED_RULE T5-boundary accept9=", bit9, " reject10=", !bit10, " pre_call_log_empty=", isempty(calls10))
         TB5_LOG[:transcript_seconds] = (time() - started)
-        println("TB5 (g) warm transcript seconds = ", TB5_LOG[:transcript_seconds], " (DESIGN 10.3 gate < 5)")
+        println("TB5 (g) warm transcript seconds = ", round(TB5_LOG[:transcript_seconds]; digits=3), " (DESIGN 10.3 gate < 5)")
         gate = calibrated_gate(:tb5_transcripts, TB5_LOG[:transcript_seconds])        # verdicts/tb6-r1.md O2 (brief 80 D2)
         println("MUTATION_EXPECTED_RULE tb5_walls transcripts ratio<", gate.K, " => ", gate.ratio_ok, " wall<", gate.ceiling, " => ", gate.wall_ok)
         @test gate.ratio_ok && gate.wall_ok

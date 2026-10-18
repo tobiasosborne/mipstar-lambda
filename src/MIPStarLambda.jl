@@ -174,7 +174,7 @@ include("compress/lowering.jl")
 include("compress/answer_reduce.jl")
 include("compress/compress7.jl")
 include("compress/fixed_point.jl")
-export ConstructionPolicy, ProductionPolicy, ToyPolicy, TB7_TOY_POLICY, PolicyPredicate, predicate_report_text, predicate_report_table,
+export ConstructionPolicy, ProductionPolicy, ToyPolicy, TB7_TOY_POLICY, TB7B_TOY_POLICY, PolicyPredicate, predicate_report_text, predicate_report_table,
        policy_bytes, decode_policy, result_text,
        pcp_description, pcp_family, oracularize, pad, PadMachine, OracularizeMachine, ORACULARIZE_TYPING, parameter_dependencies,
        lower_sampler, lower_decider, lift_decider, lowered_bytes, compressor_program, DESCRIPTION_PRIMITIVES,

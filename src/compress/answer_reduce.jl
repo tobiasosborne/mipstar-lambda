@@ -450,7 +450,7 @@ function answer_reduce_agreement_node(typed_decider::DeciderDescription, params:
                  facts.prefix == count(o -> o.game && o.case != :game,fresh.actual) && facts.ok == fresh.ok
             CheckResult(ok,:answer_reduce_agreement; location=:AnswerReduceStepsAgreement,
                         expected=fresh.actual,actual=facts.outcomes)
-        end)))
+        end))
 end
 
 """
