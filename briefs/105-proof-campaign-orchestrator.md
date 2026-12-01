@@ -162,13 +162,11 @@ Per claim, at most **two** review rounds.
   keeps its context; hand it the verdict, and require a short response file listing how each
   objection was handled), then round 2.
 - Round 2 PASS or PASS-WITH-NITS: accept as above.
-- Round 2 FAIL: **there is no round 3.** Stop that claim's lane and re-evaluate. Write
-  `proofs/CNN-reevaluation.md`: what the two rounds established, whether the obstruction is a
-  false statement, a missing idea, or a missing definition, and one recommendation among
-  (a) a narrower statement that the round-2 verdict itself affirms as proved, with the
-  remainder split into a new SKETCH or CONJECTURE row; (b) leave SKETCH with the obstruction
-  recorded; (c) REFUTED with the counterexample. Apply (a) only if the round-2 verdict
-  authorizes that narrower row text; otherwise leave CLAIMS as it is for that claim and report.
+- Round 2 FAIL: **there is no round 3: merge or revert.** Merge whatever narrower statement
+  the round-2 verdict itself authorizes as proved, as a PROVED row, with the remainder left as
+  a SKETCH or CONJECTURE row. Revert the rest: the row stays SKETCH with one added sentence
+  naming the blocking objection and its verdict, and the proof file gets a first line saying
+  it was not accepted and why. Write no separate memo; the verdict is the record.
 
 The status rule that holds throughout: a status goes UP only by pasting, verbatim, a row a
 verdict marks AUTHORIZED. Neither you nor a prover raises a status or edits an authorized
@@ -193,9 +191,9 @@ upward in `briefs/` (97 is reserved).
 
 ## Bookkeeping
 
-- Commit locally at each checkpoint (a proof landed, a verdict landed, a row pasted) with a
-  status-bearing message, as the git history does. **Do not push**; the advisor reviews the
-  final state and pushes.
+- Commit at each checkpoint (a proof landed, a verdict landed, a row pasted) with a
+  status-bearing message, as the git history does, and push `main` (fast-forward only; if the
+  push is rejected, `git pull --rebase` and push again).
 - At the end: `worklog/2026-12-01.md` (what happened, in the style of the existing worklogs),
   a new RESUME section at the top of `HANDOFF.md`'s RESUME list, and the where-proved and
   verdict columns filled by the authorized rows.
