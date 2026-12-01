@@ -29,8 +29,8 @@ holds for every $m,s\ge1$, every single-output circuit of the gate form below
 on five $m$-bit index blocks and five sign bits with at most $s$ gates,
 every admissible $q=2^k$ (positive odd $k$), and every $1\le d<q$, with
 $m'=5m+5+s$. It suffices that the two differences $U,V$ in ⟨1⟩2 each have
-total degree at most $q/2$. In particular, if both conservative bounds
-are at most $q/2$, the implication holds. Moreover, **the paper's actual tuple always suffices for
+total degree at most $q/2$. In particular, the implication holds if
+$B_F,B_Z\le q/2$ (⟨1⟩2.1) or if $L_F,L_Z\le q/2$ (⟨1⟩2.2). Moreover, **the paper's actual tuple always suffices for
 soundness**, even at unbounded fan-out. For that tuple acceptance *at least*
 $1/2$ suffices. For the conclusion about $D$, take the circuit provided by
 the cited padded succinct-description theorem or any circuit with its same
@@ -46,8 +46,9 @@ clause relation. The degree bound on honest proofs is a separate corollary.
   smallest positive odd integer simultaneously satisfying
   $k\ge(\gamma+3a'/b')\log_2 s$,
   $(2+5k)m'/2^k<1/2$, $km'/2^k\le s^{-b'\gamma}$, and $m'\mid 2^k$.
-  Here $a'>1$ and $0<b'<1$ are universal constants of the low-degree theorem,
-  independent of the specification and proof. This is the exact field rule,
+  The PCP parameter definition specifies universal constants $a'>1$ and
+  $0<b'<1$, independent of the specification and proof
+  (`gt-10-answer-reduction.tex:1402–1403`). This is the exact field rule,
   including the tests the algebraic implication does not consume.
 - **Proof and tests.** Write $z=(X_1,\ldots,X_5,o,w)$ with $X_i\in\mathbb F_q^m$,
   $o\in\mathbb F_q^5$, $w\in\mathbb F_q^s$. The five $g_i$ take only their
@@ -62,7 +63,8 @@ clause relation. The degree bound on honest proofs is a separate corollary.
 - **Formula tree.** A topologically ordered gate $i$ has a local expression
   $h_i$ (AND or OR of two pins, NOT of one, or a one-pin identity when
   explicitly counting primitive copy gates). Each input pin occurs once in
-  $h_i$. Signed pins also have this property. The designated output is a gate.
+  $h_i$. A signed pin is a literal `Lit(wire, sign)` with one wire leaf.
+  We assume the designated output is a gate.
   The project uses $F=w_{\rm out}\wedge\bigwedge_i E(h_i,w_i)$, where
   $E(h,t)=(h\wedge t)\vee(\neg h\wedge\neg t)$. Its arithmetization $A$
   sends negation to $1-u$, conjunction to $uv$, and disjunction to
@@ -267,6 +269,7 @@ in the formal ring (compare `gt-10-answer-reduction.tex:1281–1373`).
 $d\ge h+1$ suffices for **all honest proof tables**, as does $d\ge H+1$ (within the prescribed range $d<q$).
 For a submitted proof soundness assumes its degree and infers what its
 own $c_j$ certify. It needs no algorithm for constructing them.
+At unbounded fan-out, `def:pcpparams` does not imply $k\ge h+1$, so completeness at the paper tuple lies outside C5.
 
 ⟨1⟩5. **ASSUME** unit-cost unary identity gates are permitted for the copy
 construction. **PROVE** the doubling estimate before padding.
@@ -335,8 +338,9 @@ of the first argument, not a necessary condition on all derivations.
 
 ## Leaf inventory
 
-- **ASSUMED (statement inputs).** One fixed gate circuit and clause relation
-  as specified, the output-conjoined formula-tree construction, fixed
+- **ASSUMED (statement inputs).** One fixed circuit of the specified gate
+  form, with a gate as its designated output and a distinct $w$ coordinate
+  for each gate, the specified clause relation, the output-conjoined formula-tree construction, fixed
   low-individual-degree tables with the five specified block dependencies,
   one uniform point and acceptance above the stated threshold. For the
   general-field version use the two degree-to-field inequalities. For the
@@ -346,9 +350,14 @@ of the first argument, not a necessary condition on all derivations.
   `gt-03-prelim.tex:856–864`, for the two agreement bounds. The padded
   succinct-decider proposition and its semantic contract,
   `gt-10-answer-reduction.tex:981–1006,1225–1247,1592–1615`, for the
-  existence, shape and meaning of the clause circuit for $D$. Parameter
-  constants come from `gt-07-ldt.tex:413–440` as used by
-  `gt-10-answer-reduction.tex:1396–1417`. All remaining source references
+  existence, shape and meaning of the clause circuit for $D$. Figure
+  `pcpverifier` specifies AND/OR gates (`gt-10-answer-reduction.tex:1561`)
+  of fan-in at most two (lines 84–93), and the padded proposition bounds
+  their number by $s$ (`gt-10-answer-reduction.tex:1239–1242`).
+  The strict bounds $a'>1$, $0<b'<1$ are from
+  `gt-10-answer-reduction.tex:1402–1403`. The low-degree theorem states
+  $a\ge1$, $0<b\le1$ (`gt-07-ldt.tex:413–416`), which also suffice for
+  the estimate in ⟨1⟩6.1. All remaining source references
   specify definitions, the target theorem, or comparisons. Both the C2
   and C8 lemmas used here were derived above.
 - **ASSUMED (corollaries only).** A satisfying assignment for honest
@@ -386,8 +395,12 @@ of the first argument, not a necessary condition on all derivations.
    types give no automatic same-budget normalization.
 4. `P_formula_structural` is an additional predicate in the project's
    chosen conservative calculation. Item 2(b) does not state it or imply
-   it on its own. ⟨1⟩6 gives explicit sufficient hypotheses for proving
-   it, and ⟨1⟩2 bypasses it for soundness. The parameter checker's
+   it on its own. ⟨1⟩6 gives sufficient hypotheses and leaves the sketch's
+   “only” unproved. DESIGN §4.1 and part2b §12 overstate what soundness
+   requires when they treat this conservative check as an obligation:
+   item 2(b) suffices by ⟨1⟩2.5
+   (`docs/DESIGN.md:731–747`, `docs/analytic/parts/part2b.tex:557–575`).
+   The parameter checker's
    `PASS`/`FAIL` behavior and the source-repair tag are **facts about the
    repository** (`docs/definitions.md:103–111`, `docs/DESIGN.md:878–891`,
    `src/verifiers/pcp.jl:31–53`, `test/tb0_core.jl:425–437`). With

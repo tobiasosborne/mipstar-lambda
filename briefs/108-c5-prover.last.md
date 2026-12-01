@@ -59,3 +59,11 @@ Low-degree enforcement and quantum lifting remain CITED
 No twofold normalization in the implemented gate basis at an unchanged
 padded tuple is established. The proof claims neither numeric values for
 the unknown universal constants nor a promotion of the claims table.
+
+## Nits applied (r1)
+
+- C5-r1-1 — Definitions and leaf inventory for ⟨1⟩1.1–1.3 specify the output-gate hypothesis, signed-pin literal, gate types and gate-count source.
+- C5-r1-2 — Field definition and cited leaf for ⟨1⟩6.1 attribute the strict constants to the PCP parameters and identify the weaker bounds sufficient for that step.
+- C5-r1-3 — The statement names both sufficient pairs from ⟨1⟩2.1 and ⟨1⟩2.2.
+- C5-r1-4 — Delta item 4 records the scope of ⟨1⟩6.1 and explains why ⟨1⟩2.5 suffices for soundness at the paper tuple.
+- C5-r1-5 — The closing sentence of ⟨1⟩4.3 gives the scope of the honest-degree corollary at unbounded fan-out.
