@@ -3,7 +3,7 @@
 You are the prover for claim **C18** of `claims/CLAIMS.md` in the repository
 `/home/tobias/Projects/mipstar-lambda`. Read `briefs/106-proof-campaign-common.md` FIRST: it
 holds the sources of authority, the hard limits (no test suite, no package load, no git), and
-the exact contents required of a proof file. Then read `CLAUDE.md` and the C18 row of
+the exact contents required of a proof file. Then read the C18 row of
 `claims/CLAIMS.md` in full, and the C16 and C17 rows it depends on.
 
 ## Your deliverables (your lane; edit nothing else)

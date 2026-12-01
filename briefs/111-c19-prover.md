@@ -3,7 +3,7 @@
 You are the prover for claim **C19** of `claims/CLAIMS.md` in the repository
 `/home/tobias/Projects/mipstar-lambda`. Read `briefs/106-proof-campaign-common.md` FIRST: it
 holds the sources of authority, the hard limits (no test suite, no package load, no git), and
-the exact contents required of a proof file. Then read `CLAUDE.md` and the C19 row of
+the exact contents required of a proof file. Then read the C19 row of
 `claims/CLAIMS.md` in full, and the C16 and C17 rows it depends on.
 
 ## Your deliverables (your lane; edit nothing else)
@@ -22,7 +22,8 @@ the exact contents required of a proof file. Then read `CLAUDE.md` and the C19 r
   fuel; §9 (874–1227) for the machine/term bridge.
 - Ground truth: `ground-truth/gt-10-answer-reduction.tex` for the paper's succinct
   Cook–Levin / succinct 5SAT definitions and the decoupled form the answer reduction consumes
-  (find and quote them with line ranges), and `gt-03-prelim.tex` sec:tms.
+  (find and quote them with line ranges), and `gt-03-prelim.tex` sec:tms. Known typos in gt-10: Def. `def:tseitin` writes `\formula(x,s)` for `\formula(x,w)`;
+  Def. `def:formula-arithmetization` writes `\F_q^{m'}` for `\F_q^{m}`.
 - If `proofs/C16-l-semantics.md` or `proofs/C17-machine-term-bridge.md` exist, read them; rely
   on C16/C17 only through their stated clauses and list them as dependencies.
 
