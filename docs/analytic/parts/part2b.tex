@@ -443,8 +443,10 @@ present and at least one factor \(g_i(x_i)-o_i\) vanishes.  Hence \(c_0\)
 vanishes on \(\{0,1\}^{m'}\).  The code executes the product in
 \code{build_c0}; the \code{BuildC0} certificate replays the structural and
 actual degree accounts.  The implication from a satisfying decoupled instance
-to Boolean-cube vanishing is checked only on the TB0 fixture and cited in
-general.\gt{thm:pcp-decider}{ground-truth/gt-10-answer-reduction.tex}
+to Boolean-cube vanishing is checked only on the TB0 fixture in the code.
+Analytically, completeness at the paper's tuple fails (padding signs; high
+fan-out), and the amended tuple of \claim{C24}{PROVED} restores it; see
+\S12.4.\gt{thm:pcp-decider}{ground-truth/gt-10-answer-reduction.tex}
 
 \subsection{Division by the Boolean ideal}
 
@@ -549,45 +551,138 @@ The four layers must not be collapsed.
 The four layers are Figure~\ref{fig:four-layers}, printed at the head of this
 section; each paragraph below is one of its boxes.
 
-\paragraph{1. Algebraic soundness under a low-degree premise.}
-Assume every submitted \(g_i,c_j\) has individual degree at most \(d\).  If the
-formula-test polynomials are unequal, their difference has total degree at most
-\((\degF+5d)m'\) under the occurrence-vector account.  If the zero-test
-polynomials are unequal, their difference has total degree at most
-\((2+d)m'\).  Schwartz--Zippel states that unequal polynomials of total degree
-at most \(\Delta\) agree at a uniform point of \(\F_q^{m'}\) with probability
-at most \(\Delta/q\).
+\paragraph{1. Algebraic soundness for low-degree proofs.}
+\statuschip{C5}{PROVED}\enspace
+Proof: \code{proofs/C5-ld-soundness.md}.  Fix a decider specification
+\((D,n,T,Q,\sigma,\gamma,x,y)\) of \code{thm:pcp-decider}, its padded clause
+circuit \(C\) (gates AND/OR of two pins or NOT of one, at most \(s\) gates,
+output a gate), the tuple \((q,m,d,m',s)\) of \code{def:pcpparams}, and the
+NW19 formula-tree Tseitin formula with the output literal \(w_{\rm out}\)
+conjoined (\grade{SOURCE\_REPAIR} F2), arithmetized by
+\(\neg\mapsto1-u\), \(\wedge\mapsto uv\), \(\vee\mapsto u+v-uv\).  Assume every
+submitted \(g_i,c_j\) has individual degree at most \(d\) and each \(g_i\)
+depends only on its own block \(X_i\).  The two tests are bounded separately;
+acceptance is their conjunction.  The arithmetization satisfies
+\(\deg_vF_{\rm arith}\leq\operatorname{occ}_v\), with
+\(\operatorname{occ}_v=2\operatorname{fanout}(v)\) for an input and
+\(2+2\operatorname{fanout}(v)+\mathbf 1_{\rm out}\) for a gate.  With \(h\) the
+maximum individual degree of \(F_{\rm arith}\) (so \(h\leq\degF\)), the
+formula difference has total degree at most \((h+5d)m'\) and also at most
+\(\max\{dm',\,6s+1+5md\}\); the zero difference has total degree at most
+\((2+d)m'\) and also at most \(dm'+2\).  Schwartz--Zippel states that unequal
+polynomials of total degree at most \(\Delta\) agree at a uniform point of
+\(\F_q^{m'}\) with probability at most \(\Delta/q\).
 \gt{lem:schwartz-zippel}{ground-truth/gt-03-prelim.tex}
-Consequently
-\[
- \Pr[\text{false formula identity}]
- \leq \frac{(\degF+5d)m'}{q},\qquad
- \Pr[\text{false zero identity}]
- \leq \frac{(2+d)m'}{q}.
-\]
-The paper's displayed first numerator uses \(2+5d\); the structural project
-obligation substitutes the measured \(\degF\) under the discrepancy stated
-above.  The field size enters nowhere mysteriously: \(q=2^k\) is chosen so
-both fractions are below the acceptance threshold \(1/2\), together with the
-other PCP parameter obligations.  The first structural inequality is extra to
-the literal \code{def:pcpparams} predicate in the present project.
-Figure~\ref{fig:D-threshold-margin} places both bounds against that
-threshold.
+Hence, over any admissible \(q\) and \(1\leq d<q\), it suffices that each
+difference has total degree at most \(q/2\); either pair of bounds at most
+\(q/2\) gives this.  At the paper's own tuple (\(d=k\)) the direct bounds sum
+to at most \((2+5k)m'\), because the total leaf count is at most \(6s+1\), so
+item 2(b) of \code{def:pcpparams}, \code{P_formula_paper}, suffices for
+soundness at unbounded fan-out; for that tuple acceptance with probability at
+least \(1/2\) already suffices.
+
+The conservative test \code{P_formula_structural},
+\((\degF+5d)m'/q<1/2\), is a \emph{sufficient} check, not a soundness
+obligation; \code{docs/DESIGN.md} \S4.1 and \S12, and earlier versions of this
+section, overstated it as one.  It follows from item 2(a) under \(m'\leq Ks\)
+and \(s>44K\) (\(s\geq2\)), or from item 2(c) when \(\degF\leq7\) and
+\(s>24^{1/(b'\gamma)}\).  The source's individual-degree-2 claim is false for
+this arithmetization: a formal two-gate example has \(\deg_{w_1}=4\) in any
+characteristic.  Completeness is a different matter.  Honest tables
+(multilinear \(g_i\), \(c_0=F_{\rm arith}\prod_i(g_i-o_i)\), coordinatewise
+zero-basis quotients) need \(d\geq h+1\).  With unit-cost copy gates (after
+pruning, at most doubling the gate count and the gates-plus-wires size, then
+repadding \(m'\)), \(\operatorname{fanout}_{\max}\leq2\) gives
+\(\degF\leq7\) (\(\leq6\) after pruning), so \(d\geq8\) suffices; these
+corollaries assume unit-cost unary copy gates and \(m'\leq Ks\).
+\code{def:pcpparams} does not imply \(k\geq h+1\) at unbounded fan-out, so
+completeness at the paper tuple is not part of C5; it is the subject of C24
+below.  The repository facts in the row are not mathematics: the
+\code{P_formula_structural} checker returns FAIL on TB0-small (\(72\)) and PASS
+on TB0-sampled (\(976/2048\)), and no numerical test establishes soundness.
+Figure~\ref{fig:D-threshold-margin} places the two conservative bounds against
+the threshold.
 \begin{figure}[H]
 \centering
 \input{figs/fig-D-threshold-margin.tex}
-\caption{Both Schwartz--Zippel bounds must fall left of the amber acceptance threshold, which is exactly what the choice \(q=2^k\) buys; the formula bound \(b_1\) is the larger of the two for every \(d\geq1\), so it is the binding one.  The bounds themselves are cited analytic input; only the parameter arithmetic that compares them with \(1/2\) is executed here.}
+\caption{When both conservative bounds fall left of the amber acceptance threshold, soundness against low-degree proofs follows; the formula bound \(b_1\) is the larger of the two for every \(d\geq1\).  This is a sufficient check, not an obligation (C5 \textsc{proved}): at the paper's tuple the direct degree count already suffices.  Schwartz--Zippel is cited; only the parameter arithmetic that compares the bounds with \(1/2\) is executed here.}
 \label{fig:D-threshold-margin}
 \end{figure}
 
-If acceptance is greater than \(1/2\) and both upper bounds are below
-\(1/2\), each sampled equality is therefore a polynomial identity.  The zero
-identity makes \(c_0\) vanish on the Boolean cube; the formula identity then
-decodes five Boolean assignments satisfying the decoupled formula, and hence an
-accepting bounded computation.  This conditional theorem is
-\code{thm:pcp-decider} in
-\code{ground-truth/gt-10-answer-reduction.tex}.  Its current project status is
-\claim{C5}{SKETCH}, not CHECKED.
+If acceptance is greater than \(1/2\) and each difference has total degree at
+most \(q/2\), each sampled equality is therefore a polynomial identity.  The
+zero identity makes \(c_0\) vanish on the Boolean cube; the formula identity
+then shows that the Boolean decodings \(\operatorname{dec}(g_1),\ldots,
+\operatorname{dec}(g_5)\) satisfy \(\varphi_C\).  By the cited padded
+succinct-description contract, \(a=\operatorname{dec}(g_1)\) and
+\(b=\operatorname{dec}(g_2)\) are \(\operatorname{enc}_\Gamma\) encodings of
+prefixes of length at most \(T\), and \(D\) accepts
+\((n,x,y,a_{\rm prefix},b_{\rm prefix})\) within time \(T\) (items
+4(a)--(c)).\gt{thm:pcp-decider}{ground-truth/gt-10-answer-reduction.tex}
+This soundness half is \claim{C5}{PROVED}, for low-degree proofs; the
+low-degree premise itself is layer~2.
+
+\paragraph{1'. The paper's parameter tuple and its amendment.}
+\statuschip{C24}{PROVED}\par\noindent
+Proof: \code{proofs/C24-pcpparams-repaired.md}.  Fix the formula of C5, gates
+binary AND/OR and unary NOT (repeated pins allowed), arbitrary fan-out, and any
+input \((D,n,T,Q,\sigma,\gamma,x,y)\) of \code{def:pcpparams} and
+\code{thm:pcp-decider}.
+\begin{enumerate}
+\item \emph{Soundness at the source tuple.}  For every gate presentation with
+at most \(s\) gates, every low-degree proof accepted at uniform \(z\) with
+probability at least \(1/2\) has Boolean decodings satisfying \(\varphi_C\)
+(direct degree sum \(\leq(2+5k)m'\), item 2(b)); item 4 follows whenever the
+circuit succinctly describes \(D\).  For the displayed padded construction
+every high bit of the first two indices influences the output, so
+\(s\geq m\geq16\), and the conservative test
+\((H+5k)m'/2^k\leq70/s^2<1/2\) holds for every input (\(H\leq4s+3\) the
+maximum literal-occurrence count).
+\item \emph{Padding signs.}  With zero-based indices and
+\(\operatorname{enc}_\Gamma(\sqcup)=10\), the literal padding branches
+(\code{gt-10} L1054--L1057 and L1169--L1172) force \((01)^*\); for every
+accepting instance the item-3 words violate an outer padding clause, so item 3
+fails for the literal circuit, and for the empty-prefix family with \(T\) a
+power of two a fan-out-\(\leq2\) presentation has an honest proof accepted with
+probability \(1\) whose \(\operatorname{dec}(g_1)\) violates item 4(a).  Sign
+\(1\) at even and \(0\) at odd tail indices, in both places, restores the
+succinct-description equivalence.
+\item \emph{High fan-out.}  Even with corrected signs, completeness at the
+source tuple depends on the presentation: wrapping a corrected generator with
+\(J=5m+5+s_0\) gates \(u\wedge u\) on its output and an OR tree (budget
+\(s_0+3J\), \(m'=4J\)) gives \(\deg_uF_{\rm arith}\geq4J>k_{\rm paper}\)
+whenever \(J=2^j\) and \(4\cdot2^j>2(1+C)(j+2)+1\),
+\(C=8+\lceil3a'/b'\rceil\), an infinite family for every admissible \(a',b'\).
+There every low-degree proof is accepted with probability \(<1/2\) although
+\(D\) accepts.  This refutes presentation-independent completeness, not the
+existence of a PCP.
+\item \emph{Amended tuple.}  With fixed integers \(B,A_0,e\),
+\(Z=2+\ell(T)+\ell(n)+Q+\sigma\), \(U=B(1+\ell(T)+\ell(\sigma))\),
+\(R=A_0Z^e\), \(M_c=2^{\lceil\log U\rceil}\), \(W=R+5M_c+40\),
+\(N=2^{\lceil\log(5M_c+6+3W)\rceil}\), \(S=N-5M_c-5\),
+\(K=2(\gamma+C)\log N+1\), take the tuple \((2^K,M_c,K,N,S)\); the
+blank-corrected generator lifts to width \(M_c\) with forced \((10)\) tails,
+is pruned, and chains copies by two NOTs (fan-out \(\leq2\), \(\leq3r\) gates,
+\(H\leq6\)).  For every input, items 3 and 4 of \code{thm:pcp-decider} hold
+(multilinear honest tables, \(\operatorname{inddeg}c_0\leq7\leq K\)), all four
+source field predicates and the structural test hold, and \(M_c\) and \(N\)
+divide \(q=2N^{2(\gamma+C)}\).  Proof length is at most
+\(K(N+6)2^{KN}\) bits, query \(KN\), answer \(K(N+6)\) bits; PCPVerifier time is
+\(\operatorname{poly}(\log T,\log n,Q,\sigma,\gamma)\), and the compact tuple
+is computable in time polynomial in the binary lengths of
+\(n,T,Q,\sigma,\gamma\).  Against the source tuple (given \(m_0,s_0\),
+\(N=16N_0\)) the field is at most \(q_0^{21}\), query and answer at most
+\(336\) times, and proof length at most \(336P_0^{336}\) bits.
+\item \emph{Two source assertions.}  The assertion at \code{gt-10}
+L1419--L1422 fails for literal binary \(q\) (item 2(a) forces
+\(\Omega(\gamma\log s)\) output bits), and the source tuple does not ensure
+\(m\mid q\), which the low-degree sampler on the \(g_i\) needs.
+\end{enumerate}
+Not claimed: the quantum error \(\delta\) of \code{thm:ar} for the amended
+verifier, or the uniform-in-\(\mu\) equality at \code{gt-10} L2157--L2159.
+The code computes neither the source nor the amended tuple (\code{PCPParams}
+is supplied), emits no blank padding clauses, pads with dead NOT gates off the
+output, and implements neither the lift nor the fan-out normalization.
 
 \paragraph{2. Enforcement of the low-degree premise.}
 The simultaneous low-degree game queries points, axis-parallel lines, and
@@ -618,8 +713,9 @@ The computer adds exactly this: on a named instance it constructs the
 polynomials, executes the division, compares normalized coefficients, computes
 degree and dependency vectors, and evaluates the two local equations.  It does
 not test the theorem.  Current statuses reflect that separation: C1, C2, C3
-and C8 are \textsc{TESTED} on their named fixtures only, and C5 is
-\textsc{SKETCH}.  C1 is completeness evidence for the two retained TB0 proofs
+and C8 are \textsc{TESTED} on their named fixtures only, while C5 and C24 are
+\textsc{PROVED} by written, reviewed proofs that no computation here
+replaces.  C1 is completeness evidence for the two retained TB0 proofs
 --- formal coefficient identities replayed by \code{verify_certificate}, and
 \code{pcpverifier} acceptance at the 128 points of 16 named coordinate lines
 --- not acceptance at every \(z\) and not a soundness statement.
@@ -730,9 +826,10 @@ The code functions are \code{concatenate}, \code{direct_sum},
 \code{distribution}, and \code{product}.  Their type constructions carry these
 constructed presentations, which is why C4a and C4b record nesting depths as
 \emph{upper bounds in the sense of} \code{rk:higher-level} and disclaim
-minimality.  The stronger structural hypothesis that all compiler operations
-of interest close inside one useful algebra is not implied by these individual
-lemmas.
+minimality.  What these lemmas do give, composed with the paper's stage
+constructions, is the precise level-law theorem
+\claim{C7}{PROVED} (Theorem~\ref{thm:stage-level-laws}); the former
+fixed-level closure reading is \claim{C25}{REFUTED}.
 
 \subsection{Point and line maps}
 
@@ -762,7 +859,9 @@ of the affine line \(u+\F_qv\).
 The line-representative use is \code{def:line-representative} in
 \code{ground-truth/gt-07-ldt.tex}.  Define \(\chi(s)\) by splitting the fixed
 integer representatives of \(\F_q\) into \(m\) equal buckets; this requires
-\(m\mid q\).  With \(\pi_{i-1}\) zeroing the first \(i-1\) coordinates,
+\(m\mid q\), which \code{def:pcpparams} guarantees for \(m'\) but not for
+\(m\) (C7 (iii); the amended tuple of C24 makes \(M_c\) and \(N\) divide
+\(q\)).  With \(\pi_{i-1}\) zeroing the first \(i-1\) coordinates,
 \[
 \begin{aligned}
 L_{\rm Point}(u,s,v)&=(u,0,0),\\
@@ -847,7 +946,9 @@ level \(\max(\ell,3)\) on its fixture and attaches explicit assumptions.
 \emph{Oracularization} is the typed transformation in which the isolated
 roles receive the original left or right CL image while an oracle role receives
 the common seed and can reconstruct both; the code name is
-\code{oracularize_sampler}.  Its theorem contract is \grade{CITED}.
+\code{oracularize_sampler}.  Its theorem contract is \grade{CITED}; its
+level is \(\max\{\ell,1\}\), since the source's ``\(\ell\)-level'' is false
+at \(\ell=0\) (C25 (d)).
 \gt{sec:orac-def}{ground-truth/gt-09-oracularization.tex}
 The typed
 answer-reduced sampler is the product of this three-role family with the
@@ -877,8 +978,10 @@ The full theorem contract is conditional:
 \end{array}
 \]
 This is \code{thm:ar} in
-\code{ground-truth/gt-10-answer-reduction.tex}.  The finite guarded decider is
-executable; the quantum implication, detyping, and asymptotic theorem are
+\code{ground-truth/gt-10-answer-reduction.tex}.  Its level clause alone is
+proved, and shown attained, as \claim{C7}{PROVED} (v); the paper's
+\(\max\{\ell+2,5\}\) stands and the former \(\max(7,\ell)\) is
+\claim{C25}{REFUTED}.  The finite guarded decider is executable; the quantum implication, detyping, and asymptotic theorem are
 \grade{CITED}.
 
 \emph{Detyping} encodes the external graph choice into an untyped CL
@@ -894,14 +997,14 @@ is a different, executable overload (\code{detype_sampler},
 description sorts; C12), and Section~\ref{sec:tables} lists the two
 separately.
 
-\subsection{The structural hypothesis}
+\subsection{Level laws of the stage transformations}
 
-Figure~\ref{fig:D-closure-gap} marks the exact inference that remains
-unavailable before the longer closure diagram.
+Figure~\ref{fig:D-closure-gap} marks which closure inference holds and which
+was refuted, before the longer closure diagram.
 \begin{figure}[H]
 \centering
 \input{figs/fig-D-closure-gap.tex}
-\caption{Constructed local CL operations and finite typed shapes stop at the dashed arrow before compiler-wide closure of \(\mathcal Q\).  That missing implication is precisely the C7 structural conjecture rather than a consequence of the datatype alone.}
+\caption{Constructed local CL operations and finite typed shapes lead to the precise level laws of C7, so the union \(\bigcup_\ell\mathcal Q_\ell\) of presented samplers is closed under the three stage transformations.  The former reading --- each fixed \(\mathcal Q_\ell\) closed, and PCPCompose acting on bare laws --- is refuted (C25).}
 \label{fig:D-closure-gap}
 \end{figure}
 
@@ -916,35 +1019,104 @@ condition against possibly correlated strategies.  Their combined repetition
 contract is cited from \code{thm:repetition} in
 \code{ground-truth/gt-11-parallel-repetition.tex}.
 
-The relevant closure equations are
+\begin{theorem}[Level laws on presented samplers]
+\label{thm:stage-level-laws}\statuschip{C7}{PROVED}\enspace%
+Proof: \code{proofs/C7-cl-closure.md}.  Let \(\mathcal Q_\ell\) be the
+presented \(\ell\)-level CL samplers of \code{def:sampler}
+(\code{gt-04} L571--L601), levels being upper bounds in the sense of
+\code{rk:higher-level} (a level-\(0\) zero map is promoted with the whole
+register as stage-1 factor).
+\begin{enumerate}
+\item[(i)] \emph{Product.}  The independent direct sum of finitely many
+presented (typed) samplers over a common field on disjoint seed blocks is a
+presented sampler of level \(\max_i\ell_i\) and dimension \(\sum_is_i\) whose
+law is the product; for typed samplers the type graph is the tensor product,
+whose oriented edges are the pairs of oriented component edges.
+\item[(ii)] \emph{Detyping.}  A typed binary \(h\)-level sampler detypes to a
+binary \((h+2)\)-level sampler.
+\item[(iii)] \emph{Low-degree maps.}  Point, ALine and DLine are \(1\)-,
+\(2\)- and \(3\)-level (with \(L^{\rm lnf}_0=I\) for the zero direction,
+\code{def:line} admitting \(v=0\)); the uniform-axis and diagonal statements of
+\code{lem:alnf} and \code{lem:dlnf} additionally need \(m\mid q\), which
+\code{def:pcpparams} guarantees for \(m'\) but not for \(m\) (repair: C24).
+\item[(iv)] \emph{Introspect} outputs a \(5\)-level binary sampler for every
+input pair and \(\ell\) (\code{thm:introspection}; for an everywhere-defined
+sampler use \(\mathrm{introparams}(\max\{4,2^{\lambda n}\})\)).
+\item[(v)] \emph{AnswerReduce} outputs a typed \(\max\{\ell,3\}\)-level and a
+binary \(\max\{\ell,3\}+2=\max\{\ell+2,5\}\)-level sampler (\code{thm:ar},
+recomputed: oracularization \(\max\{\ell,1\}\), PCP \(3\), product, detyping
+\(+2\)).  The bound is attained: for every \(h\geq1\), AnswerReduce of the
+\(h\)-level binary verifier with maps \(F_i(x)=x_1\cdots x_i\) and an
+always-accepting decider has a left map needing at least \(h+2\) stages in
+every CL presentation on its coordinate registers (no claim about other
+samplers with the same law).
+\item[(vi)] \emph{Anchored Repeat} outputs level \(\ell+2\) for every positive
+integer repetition count (\code{prop:anchoring}, \code{thm:repetition}; source
+repairs: \(z\) forwarded in the Marginal of \code{gt-11} L94, a whole-register
+stage-1 factor for the Anchor zero map instead of the all-zero mask of
+\code{gt-11} L96, and \code{gt-11} L278's ``\(\ell\)-level'' read as
+\(\ell+2\)).
+\item[(vii)] Hence \code{fig:compress} (\code{gt-12} L79--L96) has presented
+levels \(9\to5\to7\to9\).
+\item[(viii)] The stage maps act on presentations, not on laws: \((I,I)\) and
+\((J,J)\) on \(\F_2^2\), \(J\) the swap, have the same law but different
+answer-reduced laws.
+\item[(ix)] Every atom of an untyped CL law over \(\F_q\) has mass \(0\) or
+\(q^{-r}\).  The explicit two-query PCPP for \(\{x_0=x_1=x_2\}\) on four bits
+(query \(x_i\) and \(p_{[i=3]}\), \(i\) uniform) has proof-address atom
+\(3/4\), so its raw query pair has no untyped CL presentation under any
+injective address encoding or seed size.  No claim is made about decoding,
+conditioning, or NW19's PCPP.
+\end{enumerate}
+This is description-level level arithmetic; it makes no soundness, value or
+entanglement claim.
+\end{theorem}
+
+The closure equations printed in earlier versions of this section,
 \[
  \Introspect(\mathcal Q)\subseteq\mathcal Q,
  \qquad \mathsf{PCPCompose}(\mathcal Q)\subseteq\mathcal Q,
- \qquad \mathcal Q\times\mathcal Q\subseteq\mathcal Q.
+ \qquad \mathcal Q\times\mathcal Q\subseteq\mathcal Q,
 \]
-Concatenation, direct sum, the shared-seed distribution, and product are visibly
-CL-preserving in the base inductive datatype.  Affine restriction is linear
-after earlier stages choose a direction, and random-point identity tests are
-pushforwards of a shared uniform seed.  Typed graph choice is external, and the
-cited detyping transformation moves it back into two further CL levels.
+depend on the domain.  On the union \(\mathcal Q=\bigcup_\ell\mathcal Q_\ell\)
+of presentations all three hold on the stated input domains, and that is
+exactly the level arithmetic of Theorem~\ref{thm:stage-level-laws}.  The
+former readings are false:
 
-This does not characterize every admissible query distribution, prove that a
-generic PCPP can be expressed in the algebra, or prove closure under the full
-introspection compiler.  The structural statement is exactly
-\claim{C7}{CONJECTURE}.  The introspection \emph{transformation} now executes
+\noindent\statuschip{C25}{REFUTED}\enspace Proof:
+\code{proofs/C7-cl-closure.md} \(\langle8\rangle\), \(\langle9\rangle\),
+\(\langle5\rangle\).
+(a)~``PCPCompose (AnswerReduce) acts on CL question distributions'' is
+refuted: \((I,I)\) and \((J,J)\) on \(\F_2^2\) have the same law but
+different answer-reduced laws.
+(b)~``\(\mathcal Q_\ell\) is closed under PCPCompose'' for a fixed
+\(\ell\geq1\) is refuted by the \(h=\ell\) instance of (v), which needs at
+least \(\ell+2\) stages.
+(c)~The AnswerReduce level law \(\max(7,\ell)\) (formerly in \code{HANDOFF.md}, since corrected) is refuted
+for every \(\ell\geq6\) by the same instance; the paper (\code{gt-10} L2085)
+and the code (\code{src/compress.jl}) use \(\max(\ell+2,5)\), and C11's
+\(\max(7,5)\) is that law at \(\ell=5\).
+(d)~The ``\(\ell\)-level'' of \code{thm:oracle-completeness}
+(\code{gt-09} L147--L148) is refuted at \(\ell=0\) (the Oracle map is
+\(\mathrm{Id}\neq0\)); \(\max\{\ell,1\}\) holds.
+
+Concatenation, direct sum, the shared-seed distribution, and product are
+visibly CL-preserving in the base inductive datatype, and the executable
+side remains what it was: the introspection \emph{transformation} executes
 on two toy quotes (C14, \textsc{TESTED}, scoped to explicit toy child fuel)
-and the description-level closure laws are C12, \textsc{TESTED}; but
-introspection soundness (\code{thm:introspection}) stays \grade{CITED}, and
-neither row establishes compiler-wide closure of \(\mathcal Q\).  The present
-datatype makes several local closure laws legible, not the global compression
-theorem.
+and the description-level closure laws are C12, \textsc{TESTED}; introspection
+soundness (\code{thm:introspection}) stays \grade{CITED}.  The former
+explanation of why low-degree PCPs fit the algebra and an off-the-shelf PCPP
+does not is prose, not a claim, with one exception: the atom-mass separation
+(ix) above is proved, and it covers only the raw query pair of the displayed
+four-bit PCPP.
 
-Figure~\ref{fig:structural-hypothesis} separates those derived local laws from
-the global closure hypothesis they do not establish.
+Figure~\ref{fig:structural-hypothesis} separates the derived local laws from
+the fixed-level closure that is refuted and the union closure that holds.
 \begin{figure}[H]
 \centering
 \input{figs/fig-structural-hypothesis.tex}
-\caption{Green branches are closure operations carried by the inductive CL datatype, whereas the dashed slate box is the stronger compiler-wide closure hypothesis C7.  The distinction blocks local concatenation and product laws from silently becoming an introspection or compression theorem.}
+\caption{Green branches are closure operations carried by the inductive CL datatype; they yield the precise level laws of C7 (\textsc{proved}), under which \(\bigcup_\ell\mathcal Q_\ell\) is closed.  The dashed box is the former fixed-level and law-level closure reading, refuted as C25; levels are upper bounds and no soundness theorem follows from them.}
 \label{fig:structural-hypothesis}
 \end{figure}
 
@@ -984,7 +1156,7 @@ one evidence map.
 \begin{figure}[H]
 \centering
 \input{figs/fig-ladder.tex}
-\caption{The ladder runs TB0--TB3 along the top and TB4--TB7 back along the bottom: TB5 is anchoring and \(\Repeat\) (C13), TB6 the Pauli test and \(\Introspect\) (C14), TB7 the end-to-end \(\Compress\) (C15), and all three rest on the DL9 description API (C12).  Every chip is transcribed from \texttt{claims/CLAIMS.md} (state of 2026-10-01, every row C1--C19 and N1), so the ladder grades claims rather than implementation completeness: TB7 executes as a toy-policy checkpoint while C15 remains \textsc{conjecture}.}
+\caption{The ladder runs TB0--TB3 along the top and TB4--TB7 back along the bottom: TB5 is anchoring and \(\Repeat\) (C13), TB6 the Pauli test and \(\Introspect\) (C14), TB7 the end-to-end \(\Compress\) (C15), and all three rest on the DL9 description API (C12).  Every chip is transcribed from \texttt{claims/CLAIMS.md} (state of 2026-10-01, every row C1--C19 and N1, with C5, C7 and the new C24, C25 updated to 2026-12-01), so the ladder grades claims rather than implementation completeness: TB7 executes as a toy-policy checkpoint while C15 remains \textsc{conjecture}.}
 \label{fig:ladder}
 \end{figure}
 \begin{figure}[H]
@@ -1047,7 +1219,7 @@ into the certificate path used on named fixtures.
 \begin{figure}[H]
 \centering
 \input{figs/fig-D-correspondence-polynomial.tex}
-\caption{Tseitin syntax flows into sparse polynomials, exact zero-basis division, and the two local PCP identities.  Green boxes are checked on named instances, while the separate dashed soundness leaf remains C5 \textsc{Sketch}.}
+\caption{Tseitin syntax flows into sparse polynomials, exact zero-basis division, and the two local PCP identities.  Green boxes are checked on named instances, while the separate soundness leaf against low-degree proofs is C5 \textsc{proved} by a written proof (and the parameter tuple C24 \textsc{proved}), which none of these checks replaces.}
 \label{fig:D-correspondence-polynomial}
 \end{figure}
 
@@ -1077,9 +1249,10 @@ Lemma~\ref{lem:zero-rewrite} &
 & Check formula and zero identities at one view & \code{PCPView}
 & \code{pcpverifier} & \grade{CHECKED} finite views & C1 \textsc{Tested} \\
 \code{thm:pcp-decider}\newline\code{gt-10-answer-reduction.tex}
-& Acceptance \(>1/2\) decodes an accepting trace, assuming low degree &
+& Acceptance \(\geq1/2\) of a low-degree proof decodes an accepting trace;
+completeness needs the amended tuple &
 \code{PCPProof} & \code{build_pcp}, \code{parameter_policy}
-& \grade{CITED}/\newline\grade{Checked} parts & C5 \textsc{Sketch} \\
+& proof (C5, C24);\newline\grade{Checked} parts & C5 \textsc{Proved};\newline C24 \textsc{Proved} \\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -1136,7 +1309,7 @@ decider execution to their cited theorem boundary.
 \begin{figure}[H]
 \centering
 \input{figs/fig-D-correspondence-typed.tex}
-\caption{The 18-type sampler and guarded answer-reduced decider have constructed or finite-checked shapes, carrying C4b and C9 at \textsc{Tested}.  The quantum implications of detyping (the \(16^{|\mathrm{Type}|}\) loss) and of \texttt{thm:ar} stay dashed: they have no ratchet row and stay \grade{CITED}, although the executable description-level detyping is C12 at \textsc{Tested}.  Only the executable classical part of the answer-reduced decider is ratcheted, by C9 at \textsc{Tested}; C5 governs \texttt{thm:pcp-decider}'s parameter arithmetic, not \texttt{thm:ar}'s completeness, soundness, and entanglement contract.}
+\caption{The 18-type sampler and guarded answer-reduced decider have constructed or finite-checked shapes, carrying C4b and C9 at \textsc{Tested}.  The quantum implications of detyping (the \(16^{|\mathrm{Type}|}\) loss) and of \texttt{thm:ar} stay dashed: they have no ratchet row and stay \grade{CITED}, although the executable description-level detyping is C12 at \textsc{Tested}.  Only the executable classical part of the answer-reduced decider is ratcheted, by C9 at \textsc{Tested}; C5 and C24 (\textsc{proved}) govern \texttt{thm:pcp-decider}'s soundness against low-degree proofs and its parameter tuple, and C7 (\textsc{proved}) the level clause of \texttt{thm:ar}, not its completeness, soundness, and entanglement contract.}
 \label{fig:D-correspondence-typed}
 \end{figure}
 
@@ -1277,6 +1450,12 @@ oriented-pair counts \(34/116\) (\(\ell=1\)) and \(38/128\) (\(\ell=3\))
 \code{ClosedProgram}\newline\code{{Compressor}} & \code{Compress} (TB4),
 \code{compress}, \code{answer_reduce} (TB7) & \grade{CHECKED} order and
 levels (TB4) & C11 \textsc{Tested};\newline C15 \textsc{Conj.} \\
+\code{thm:introspection}, \code{thm:ar}, \code{thm:repetition}: level
+clauses
+& Levels \(5\), \(\max\{\ell+2,5\}\), \(\ell+2\) on presented samplers
+(Theorem~\ref{thm:stage-level-laws}); fixed-level closure and \(\max(7,\ell)\)
+refuted & \code{SamplerDescription} & level arithmetic in \code{compress}
+& written proof & C7 \textsc{Proved};\newline C25 \textsc{Refuted} \\
 \code{thm:compression}\newline\code{gt-12-compression.tex}
 & Nine-level gap-preserving compression, sampler independent of \(\overline V\)
 & contract tree
@@ -1376,8 +1555,14 @@ degrees; dependency blocks; CL marginals; TB1 exact histograms; finite parser
 and branch checks
 & General semantic certificates connecting trace, SAT, Tseitin, and
 arithmetization, plus promotion through adversarial verdicts \\
+Proved analytic statements
+& PCP soundness against low-degree proofs (C5); the paper's parameter tuple
+and its amended replacement (C24); the level laws of the stage
+transformations (C7), with the former closure reading refuted (C25)
+& Nothing finite: these are written, reviewed proofs, and no computation here
+re-establishes them \\
 Cited analytic leaves
-& Cook--Levin asymptotics; general Tseitin semantics; PCP soundness;
+& Cook--Levin asymptotics; general Tseitin semantics;
 low-degree extraction; oracularization; detyping; introspection; rigidity;
 anchored repetition; compression
 & Formal proofs over quantified machines, distributions, Hilbert spaces,
@@ -1490,8 +1675,9 @@ analytic transformation is the hard requirement.
 The lambda reformulation removes none of the mathematically difficult leaves.
 It makes quotation, hardwiring, description size, timeout, and self-reference
 explicit in one syntax.  The polynomial IR makes the Cook--Levin-to-PCP middle
-visible as actual algebra, and the CL datatype exposes several sampler closure
-laws.  What remains unchanged is the proof that high success in the typed
+visible as actual algebra, with its soundness against low-degree proofs now
+proved (C5, C24), and the CL datatype exposes the sampler level laws, now
+proved as C7 (the former fixed-level closure reading is refuted, C25).  What remains unchanged is the proof that high success in the typed
 quantum game yields consistent low-degree polynomial measurements, survives
 oracularization and detyping with the stated quantitative loss, survives
 introspection and anchored parallel repetition, and composes into the

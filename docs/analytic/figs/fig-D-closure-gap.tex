@@ -1,11 +1,15 @@
 \begin{tikzpicture}[node distance=4mm and 5mm]
   \node[checked,minimum width=3.4cm] (local) {local CL laws\\concatenate / sum / product};
   \node[checked,right=of local,minimum width=3.4cm] (typed) {finite typed shapes\\sampler / guarded decider};
-  \node[citedbox,right=20mm of typed,minimum width=4.9cm] (global)
-    {$\Introspect(\mathcal Q),\ \mathsf{PCPCompose}(\mathcal Q),$\\
-      $\mathcal Q\times\mathcal Q\ \subseteq\ \mathcal Q$};
+  \node[checked,right=20mm of typed,minimum width=4.9cm] (global)
+    {level laws $5$, $\max\{\ell+2,5\}$, $\ell+2$;\\
+      $\bigcup_\ell\mathcal Q_\ell$ closed under all three};
+  \node[citedbox,below=9mm of global,minimum width=4.9cm] (fixed)
+    {$\mathsf{PCPCompose}(\mathcal Q_\ell)\subseteq\mathcal Q_\ell$;\\
+      stage maps on bare laws};
   \draw[xform,check] (local) -- (typed);
-  \draw[xform,dashed,cited] (typed) -- node[above,lblsm,text=cited] {not implied} (global);
+  \draw[xform,check] (typed) -- node[above,lblsm,text=check] {proved} (global);
   \node[tag check,below=2mm of $(local.south)!0.5!(typed.south)$] {CONSTRUCTED / CHECKED};
-  \node[tag cited,below=2mm of global] {C7 CONJECTURE};
+  \node[tag check,above=2mm of global] {C7 PROVED};
+  \node[tag cited,below=2mm of fixed] {C25 REFUTED};
 \end{tikzpicture}

@@ -19,7 +19,7 @@
   \node[tag check,below=2mm of R-1-1,align=center] {C1, C2, C3,\\C8 TESTED};
   \node[tag check,below=2mm of R-1-2] {C6, N1 PROVED};
   \node[tag check,below=2mm of R-1-3] {C4a, C4c TESTED};
-  \node[tag check,below=2mm of R-1-4,align=center] {C4b, C9 TESTED\\\textcolor{term}{C5 SKETCH}};
+  \node[tag check,below=2mm of R-1-4,align=center] {C4b, C9 TESTED\\C5, C24 PROVED};
   \node[tag check,below=2mm of R-1-5] {C10 TESTED};
   % ---- row 2 chips, below their own boxes (not above, where they read as row-1 chips)
   \node[tag cited,below=2mm of R-2-1,align=center] {C15 CONJECTURE\\\textcolor{term}{toy checkpoint runs}};
@@ -33,8 +33,8 @@
            four queries; downsize, direct sum, product,\\
            detype, anchor, repeat};
   \node[tag check,below=1.5mm of api] (c12) {C12 TESTED};
-  \node[tag cited,anchor=west] at ([xshift=6mm]c12.east)
-    {C7 CONJECTURE: closure of $\mathcal Q$ under $\Introspect$, PCPCompose, $\times$};
+  \node[tag check,anchor=west] at ([xshift=6mm]c12.east)
+    {C7 PROVED: level laws $5$, $\max\{\ell+2,5\}$, $\ell+2$; C25 REFUTED: fixed-$\ell$ closure};
   % ---- the Part II derivations that TB3/TB4 rest on
   \node[stage,draw=focus,fill=focuslt,anchor=north,text width=3.1cm,
     font=\scriptsize\sffamily] (p2) at ([yshift=-4mm]R-2-4.south -| R-1-5.south)
@@ -44,7 +44,7 @@
   \node[lblsm,align=center,text width=13.4cm,anchor=north]
     at ([yshift=-11mm]ctr |- api.south)
     {Chips transcribe every row of \code{claims/CLAIMS.md} (C1--C19, N1) as of
-     2026-10-01.  TB0--TB6 execute on named fixtures; C14 is scoped to explicit
+     2026-10-01, with C5, C7, C24, C25 as of 2026-12-01.  TB0--TB6 execute on named fixtures; C14 is scoped to explicit
      toy child fuel.  TB7 runs as a toy-policy checkpoint; C15 remains
      \textsc{conjecture} (critic r1: FAIL, HOLD; repair in progress).  All soundness theorems stay \textsc{cited}.};
 \end{tikzpicture}
