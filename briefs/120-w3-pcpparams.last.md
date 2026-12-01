@@ -59,3 +59,11 @@ definition and proves the following statements for positive input parameters.
   PCP result. Step 6.1 bounds the low-degree prefactor; the quantum
   strategy and final error transfer in `gt-10:2077–2116,2952–2999` are
   outside the C24 claim.
+
+## Nits applied (r1)
+
+- **C24-r1-1** — Step 2.4, line 208. The empty-prefix decoding contains a blank followed by a one, which violates item 4(a) for every prefix length.
+- **C24-r1-2** — Leaf inventory, line 552. The cited imports are the succinct-3SAT iff and bounds, the subcircuit and padding costs, and the padded shape. Steps 2.4 and 4.1 establish the corrected padding iff, and step 2.4 refutes the literal one.
+- **C24-r1-3** — Step 3, line 263. The wrapper permits repeated pins. Complementary pairs of distinct-input AND gates preserve its Boolean output and give wire degree at least $2J$.
+- **C24-r1-4** — Step 1, line 111. Total and coordinate degree recursions for $E(p,w)$ justify the bounds $6s+1$ and $H\le4s+3$.
+- **C24-r1-5** — Delta from C5 and the source, line 577. Item 2(d) guarantees $m'\mid q$. The sampler also needs $m\mid q$, which the amended width ensures.

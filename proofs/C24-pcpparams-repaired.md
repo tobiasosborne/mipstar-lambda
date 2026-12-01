@@ -108,12 +108,13 @@ the construction has fan-in at most two and allows arbitrary fan-out.
 ## Proof
 
 ⟨1⟩1. **ASSUME** any such presentation with at most $s$ gates. **PROVE**
-soundness at the source tuple. Write $N=5m+5+s=m'$. There are at most
-six leaves per equivalence (two uses each of at most two pins and two of
-the result), plus the output leaf. Formal total degree is at most the
-number of variable leaves by induction through the arithmetic tree. The same
-induction counts occurrences per coordinate. Counting consuming pins $f_v$
-with multiplicity gives $2f_v$ for a primary input and
+soundness at the source tuple. Write $N=5m+5+s=m'$. Each term in
+$E(p,w)$ contains at most two factors from $p,1-p$ and two from $w,1-w$.
+Thus $\deg E\le2\deg p+2\le6$ for a gate on at most two pins, and
+$\deg_v E\le2\deg_v p+2\deg_v w$ for each coordinate $v$.
+Multiplication adds degree bounds, including one for the output literal.
+Counting consuming pins $f_v$ with multiplicity gives a coordinate bound
+of $2f_v$ for a primary input and
 $2+2f_v+\mathbf1_{v=\mathrm{out}}$ for a gate wire. Hence
 $h:=\mathrm{inddeg}(A)\le H\le4s+3$ and $\deg A\le6s+1$.
 For any submitted proof, put $P=\prod_{i=1}^5(g_i(X_i)-o_i)$,
@@ -204,10 +205,12 @@ the circuit by the two-NOT construction of step 4.2, keeping these
 literal signs; take a public budget of $4(5m+5+s_0)-5m-5$ for the
 normalized gates so the padded shape is valid. Its $h\le6$ and the
 paper's least odd $k$ exceeds seven by 2(b) ($m'\ge16$). Step 5's
-honest-table construction therefore accepts everywhere, yet the last
-symbol of each answer is $01$, the encoding of one. No prefix of length
-at most $T<2^{m-1}$ has this encoded tail. Thus item 4(c) together with
-4(a) fails for the literal presentation. This is separate from step 1's
+honest-table construction therefore accepts everywhere. For the empty-prefix
+family, $a=\mathrm{dec}(g_1)=(10)^T(01)^{(2^m-2T)/2}$ contains a blank
+followed by an encoded one, since $2^m>2T$. In the encoding of any binary
+prefix, every symbol after the first blank is blank. Thus this $a$ violates
+item 4(a) for every prefix length, and item 4(c) fixes $a$ to this decoding.
+This is separate from step 1's
 unconditional algebraic implication.
 
 For the corrected generator, in **both** places make the sign equal one
@@ -257,6 +260,11 @@ to the degree in the **wire coordinate** $u$. Every other gadget is a
 nonzero polynomial (at a consistent Boolean evaluation its equivalence
 is one); the output literal is a nonzero indeterminate. In the polynomial
 ring over any field leading coefficients multiply, so $\deg_u A\ge4J$.
+Here one wire may feed both pins of a gate, and a distinct-input version
+uses $J/2$ pairs $u\land y$, $u\land\neg y$ for a primary input
+$y$, whose OR still equals $u$ and whose nonzero quadratic coefficients
+$y^2v_j(1-v_j)$ or $(1-y)^2v_j(1-v_j)$ in $u$ give $\deg_u A\ge2J$,
+with $2\cdot2^j>2(1+C)(j+2)+1$ again holding eventually.
 
 For clarity, let $C=\lceil3a'/b'\rceil+8$ and let $L_b=\log_2(4J)$.
 The candidate odd $K_b=2(1+C)L_b+1$ satisfies all four field predicates
@@ -541,12 +549,15 @@ conclusions above hold uniformly. **QED.**
   accepting prefixes; for soundness, the submitted fixed low-degree
   tables and the stated probability under a uniform field point.
   The original presentation uses the gate and output convention of C5.
-- **CITED (mathematical imports).** The existence and semantic equivalence
-  of the explicit padded generator, `prop:explicit-padded-succinct-deciders`
-  and its definition, `gt-10:981–1006,1225–1247,1592–1615`; the earlier
-  `prop:standard-succinct-sat`, `gt-10:236–272`, used to rederive the iff
-  for the corrected concrete padding;
-  `lem:schwartz-zippel`, `gt-03:856–864`; the existence of the universal
+- **CITED (mathematical imports).** `prop:standard-succinct-sat` supplies
+  the semantic iff and the size, time and parameter bounds (`gt-10:236–272`).
+  The displayed subcircuits and padding supply the size and time estimates
+  (`gt-10:757–822,1061–1075,1151–1159,1238–1246`) and the padded shape
+  ($5m+5+s$ a power of two, $2^m\ge2T$, `gt-10:1238–1242`).
+  For the succinct-description relation of `gt-10:948–1006,1592–1615`,
+  steps 2.4 and 4.1 prove the semantic iff for the corrected predicate,
+  and step 2.4 refutes it for the literal padding branches.
+  The other imports are `lem:schwartz-zippel`, `gt-03:856–864`; the existence of the universal
   low-degree constants, `lem:ld-soundness`, `gt-07:413–440` and their
   strict setting at `gt-10:1402–1403`; deterministic field construction,
   `lem:efficient_basis`, `gt-03:684–711`; sampler/decider component
@@ -563,7 +574,11 @@ conclusions above hold uniformly. **QED.**
   whose gate list has not been specified. Steps 4–5 give an explicit
   presentation and tuple for every input, including a real-gate fan-out
   transformation, blank padding, both dimension divisibilities, and
-  field slack. The universal resource bounds use explicit new constants
+  field slack. Item 2(d) requires only $m'\mid q$ (`gt-10:1409–1415`).
+  The sampler on the $g_i$ uses dimension $m$ (`gt-10:1902,1922–1936`)
+  and needs $m\mid q$ (`gt-07:33–35,214–218,253`), which the source tuple
+  does not guarantee and the power-of-two width $M_c$ ensures.
+  The universal resource bounds use explicit new constants
   in terms of the fixed witnesses to the paper's polynomial bounds.
   No TESTED instance, fan-out hypothesis or unknown asymptotic threshold
   is a proof leaf. The binary-output correction and the separate limits
