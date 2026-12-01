@@ -28,9 +28,10 @@ is the original mandate. Session history is in `worklog/` and the git log.
     102 and have not been re-reviewed. One clause of the row is refuted (no introspection
     predicate dispatches at TB7's toy parameters); TB7b is the evidence for the regime where
     they do.
-  - C5, C16–C19: SKETCH. A proof campaign started 2026-12-01 (`briefs/105-*`; proofs in
-    `proofs/`, reviews in `verdicts/proof-*`); its outcome is recorded at the end of this file.
-  - C7 (the structural hypothesis): CONJECTURE.
+  - C5, C7, C16–C21, C23, C24: PROVED (proof campaign 2026-12-01; proofs in `proofs/`, reviews in
+    `verdicts/proof-*`). C16–C19 hold without interface hypotheses on the completed language C20.
+    C22a–e, C25: REFUTED (sketched clauses and the old C7 closure reading, with counterexamples).
+    Outcome per claim at the end of this file.
 - **Documents.** Analytic document `docs/analytic/` (94 pages, 110 figures; last review found
   one typographic issue, since repaired, not re-confirmed). `docs/assessment.md` is a draft
   whose second review is incomplete. Tutorial `docs/tutorial/compress-explained.html`
@@ -90,4 +91,26 @@ Premise (user): nobody has implemented these constructions before, so an executa
 - Ground truth: `ground-truth/gt-*.tex`, verbatim slices of arXiv:2001.04383v3. Known source typos: Def. `def:tseitin` writes `\formula(x,s)` for `\formula(x,w)`; Def. `def:formula-arithmetization` writes `\F_q^{m'}` for `\F_q^{m}`.
 
 ## Proof campaign (2026-12-01)
-(To be filled in by the campaign's orchestrator when it ends.)
+Brief 105 + extension; details `worklog/2026-12-01.md`. Every claim converged in one review round
+(PASS-WITH-NITS, nits applied, row pasted verbatim). Provers gpt-6.2-astra xhigh; reviewers Opus.
+
+| claim | status | verdict | what changed against the sketch |
+|---|---|---|---|
+| C5 | PROVED | proof-C5-r1 | soundness at the paper's own tuple by a direct degree count; `P_formula_structural` sufficient, not required; deps C2/C8 dropped |
+| C16 | PROVED | proof-C16-r1, proof-C16-C19-C20inst-r1 | uniform over conventions A–C; hypothesis-free on C20 |
+| C17 | PROVED (amended) | proof-C17-r1, …C20inst-r1 | exponent 16 not 8; λ-preservation only in the direct reading (quoted-call version REFUTED, C22a) |
+| C18 | PROVED (narrowed) | proof-C18-r1, …C20inst-r1 | three-way equivalence not claimed; (10.3) for lambda heads; term size needs compact fields |
+| C19 | PROVED (amended) | proof-C19-r1, …C20inst-r1 | single-physical-head tableau; multitape window lemma and unconditional existence REFUTED (C22c,d) |
+| C20 | PROVED (new) | proof-C20-r1 | complete specification of `L` and its realization (M,R,H,V-language,P; exponent 16) |
+| C21 | PROVED (new) | proof-C21-r1, …C20inst-r1 | corrected total halting diagonal; `lem:dhalt-values`; halting classification |
+| C22a–e | REFUTED (new) | proof-C22-C23-r1 | the five false sketch clauses, with counterexamples |
+| C23 | PROVED (new) | proof-C22-C23-r1, …C20inst-r1 | external budget `F=28+σ+11T` for answer reduction |
+| C24 | PROVED (new) | proof-C24-r1 | paper PCP tuple: sound; completeness fails (padding signs, fan-out); amended tuple proved |
+| C7 | PROVED (restated) | proof-C7-r1 | precise level laws 9→5→7→9, AnswerReduce `max(ℓ+2,5)` attained |
+| C25 | REFUTED (new) | proof-C7-r1 | old closure reading; `max(7,·)`; oracularization level at ℓ=0 |
+
+Code findings (not fixed): the Julia `D_{M,λ}` returns no bit at `n=1` (non-halting branch,
+inner budget `FuelBound(1,λ)=1`); Julia `halts_within` at `1+steps` violates the bounded-work
+interface (C20 re-tariffs it); other departures of the code from C20 are listed in
+`verdicts/proof-C20-r1.md` §5; the code uses neither the paper nor the amended PCP tuple.
+Open: C15 (left to the advisor); the analytic document's W5 review (`verdicts/analytic-doc-proofs-r1.md`).

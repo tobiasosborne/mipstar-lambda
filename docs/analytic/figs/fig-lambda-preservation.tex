@@ -1,24 +1,35 @@
 \begin{tikzpicture}
-  \node[panel, minimum width=66mm, minimum height=59mm, xshift=-37mm] (left) {};
+  \node[panel, minimum width=66mm, minimum height=62mm, xshift=-37mm] (left) {};
   \node[panel title, text=machine] at ([xshift=2mm,yshift=-2mm]left.north west)
-    {MACHINE \(\longrightarrow\) TERM};
-  \node[stage, below=8mm of left.north] (l0) {$T\le n^\lambda$};
-  \node[stage, below=5mm of l0] (l1) {$8c_0n^\lambda\cdot n^\lambda\cdot9n^\lambda$};
-  \node[checked, below=5mm of l1, text width=52mm] (l2)
-    {$72c_0n^{3\lambda}\le
-      n^{(3+\lceil\log_2(72c_0)\rceil)\lambda}$};
-  \draw[xform] (l0)--(l1); \draw[xform] (l1)--(l2);
+    {MACHINE \(\longrightarrow\) TERM (lazy direct entry)};
+  \node[stage, below=8mm of left.north] (l0) {$T\le n^\lambda=B$};
+  \node[stage, below=4mm of l0] (l1) {$c_1(s+k+1)(T+1)$, no $h$};
+  \node[stage, below=4mm of l1] (l2) {$c_1\cdot 8B\cdot 2B=16c_1B^2$};
+  \node[checked, below=4mm of l2, text width=52mm] (l3)
+    {$16c_1B^2\le n^{(2+\lceil\log_2(16c_1)\rceil)\lambda}$};
+  \draw[xform] (l0)--(l1); \draw[xform] (l1)--(l2); \draw[xform] (l2)--(l3);
 
-  \node[panel, minimum width=66mm, minimum height=59mm, xshift=37mm] (right) {};
+  \node[panel, minimum width=66mm, minimum height=62mm, xshift=37mm] (right) {};
   \node[panel title, text=term] at ([xshift=2mm,yshift=-2mm]right.north west)
-    {TERM \(\longrightarrow\) MACHINE};
-  \node[stage, below=8mm of right.north] (r0) {$f(n)\le n^\lambda$};
-  \node[stage, below=5mm of r0] (r1) {$C_L(\lambda+n^\lambda+1)^8$};
-  \node[checked, below=5mm of r1, text width=52mm] (r2)
-    {$C_L(3n^\lambda)^8\le
-      n^{(8+\lceil\log_2(C_L3^8)\rceil)\lambda}$};
-  \draw[xform] (r0)--(r1); \draw[xform] (r1)--(r2);
-  \node[redex, below=5mm of left.south east, xshift=37mm] (A) {$A$};
-  \node[lbl, left=3mm of A] {choose one universal exponent};
-  \node[checked, right=3mm of A] {\(\lambda\)-bounded \(\Longleftrightarrow\) \(A\lambda\)-bounded};
+    {TERM \(\longrightarrow\) MACHINE (doubling driver)};
+  \node[stage, below=8mm of right.north] (r0) {$f(n)\le n^\lambda=B$};
+  \node[stage, below=4mm of r0] (r1) {trials $f=1,2,4,\dots\le 2B$: at most $3B$};
+  \node[stage, below=4mm of r1] (r2) {each $\le C'(4B)^{16}$ $\Rightarrow$ $3C'4^{16}B^{17}$};
+  \node[checked, below=4mm of r2, text width=52mm] (r3)
+    {$3C'4^{16}B^{17}\le n^{(17+\lceil\log_2(3C'4^{16})\rceil)\lambda}$};
+  \draw[xform] (r0)--(r1); \draw[xform] (r1)--(r2); \draw[xform] (r2)--(r3);
+
+  \node[redex, below=5mm of left.south east, xshift=0mm] (A) {$A$};
+  \node[checked, below=3mm of A, text width=128mm] (Adef)
+    {$A=\max\{1,\ a_0+b_0,\ a_U+b_U,\ 2+\lceil\log_2(16c_1)\rceil,\
+      17+\lceil\log_2(3C'4^{16})\rceil\}$\\
+     \(\lambda\)-bounded \(\Longleftrightarrow\) \(A\lambda\)-bounded in direct fuel
+     (C17 (3) PROVED)};
+  \draw[callout] (l3.south) |- (A.west);
+  \draw[callout] (r3.south) |- (A.east);
+
+  \node[citedbox, draw=bad, below=5mm of Adef, text width=128mm] (ref)
+    {packed-call fuel: at \(n=2\), \(x=0^j\), \(j=2^{A\lambda}\), a one-transition decider\\
+     already pays \(h=3+|d|+|\mathrm{enc}(u)|\geq2j>n^{A\lambda}\): no \(A\) works};
+  \node[tag bad, above=0.5mm of ref.north west, anchor=south west] {C22a REFUTED};
 \end{tikzpicture}

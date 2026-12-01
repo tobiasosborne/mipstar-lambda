@@ -1288,12 +1288,11 @@ unread suffixes.  Full proof: \code{proofs/C20-L-realization.md}
 \code{proofs/C17-machine-term-bridge.md}, clause 2.
 \end{proof}
 
-Figure~\ref{fig:exponent-ladder} is the cost ladder of the original sketch,
-which the proof above replaces.
+Figure~\ref{fig:exponent-ladder} is the cost ladder of that proof.
 \begin{figure}[H]
 \centering
 \input{figs/fig-exponent-ladder.tex}
-\caption{The five steps of the superseded sketch, ending at the one-tape conversion that squares a multitape bound and giving the exponent \(8\) from \(e_0=4\).  That derivation rests on the generic primitive contract and is not established; the proved exponent, for the completed registry, is \(16\) (Theorem~\ref{thm:l-to-tm}, \texttt{C17}, \texttt{C20}).  The figure is kept to show where the sketch's count went wrong: it charged no time for primitives beyond their declared fuel.}
+\caption{The proved cost ladder: a CEK unit costs \(N^6\) multitape transitions over \(bN\) records, at most \(N\) units and the optional validator give multitape time \(K_2(N+1)^8\), and the one-work-tape simulation squares it to \(C\,N^{16}\) (\texttt{proofs/C20-L-realization.md} \(\langle2\rangle4\)--\(\langle2\rangle5\); \texttt{C17}, \texttt{C20}).  The exponent \(16\) enters the rescaling \(A\) of Theorem~\ref{thm:lambda-preservation} as \(17=16+1\); the earlier sketch's exponent \(8\) is not established.}
 \label{fig:exponent-ladder}
 \end{figure}
 
@@ -1353,7 +1352,7 @@ its proof, whose maximum determines the universal rescaling \(A\).
 \begin{figure}[H]
 \centering
 \input{figs/fig-lambda-preservation.tex}
-\caption{The two exponent calculations of the superseded sketch: \(3+\lceil\log_2(72c_0)\rceil\) for machine to term, with fuel measured by the packed call, and \(8+\lceil\log_2(C_L3^8)\rceil\) for term to machine.  The first is refuted as a reading of \(\lambda\)-boundedness (\texttt{C22a}), and the second uses the unestablished exponent \(8\); the proved theorem measures direct fuel and takes one integer \(A\) from \texttt{proofs/C17-machine-term-bridge.md} \(\langle1\rangle5.3\) with exponent \(16\).}
+\caption{The two exponent calculations of Theorem~\ref{thm:lambda-preservation} in the direct reading: \(2+\lceil\log_2(16c_1)\rceil\) for machine to term through the lazy direct entry, and \(17+\lceil\log_2(3C'4^{16})\rceil\) for term to machine through the doubling driver with the exponent \(16\); their maximum with the size coefficients is the one universal \(A\) (\texttt{proofs/C17-machine-term-bridge.md} \(\langle2\rangle1\)--\(\langle2\rangle3\), \texttt{C17} PROVED).  The dashed strip is the refuted packed-call reading (\texttt{C22a}): the prepaid front-end charge \(h\) grows with an unread input and beats every \(n^{A\lambda}\).}
 \label{fig:lambda-preservation}
 \end{figure}
 
