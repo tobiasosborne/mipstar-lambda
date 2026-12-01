@@ -1,7 +1,6 @@
 # Claims DAG — mipstar-lambda
 
 Status legend: PROVED (adversarially verified derivation) · TESTED (machine-checked on explicit instances, red-capable) · SKETCH (derivation written, not yet verified) · CONJECTURE · REFUTED (kept as negative result).
-Statuses move UP only via a converged verdict in `verdicts/`. Author may move them DOWN at any time.
 
 | id | statement (quantifiers included) | status | depends-on | where-proved | where-tested | verdict |
 |----|----------------------------------|--------|------------|--------------|--------------|---------|

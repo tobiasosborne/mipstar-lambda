@@ -30,8 +30,10 @@ Everything executable rests on these being true as stated, including their const
 
 ## Read first
 
-1. `CLAUDE.md` (project rules), `HANDOFF.md` (campaign state; top two RESUME sections suffice),
-   `claims/CLAIMS.md` (the five rows in full, plus their dependencies C2, C8).
+1. `HANDOFF.md` (campaign state; top two RESUME sections suffice; its older sections contain
+   superseded role and method rules, and this brief overrides them), `claims/CLAIMS.md` (the
+   five rows in full, plus their dependencies C2, C8). `CLAUDE.md` was deleted by the user on
+   2026-12-01; do not recreate or cite it.
 2. `toys/midpoint/PROOF.md` and `verdicts/midpoint-r2.md`: the only existing PROVED claims.
    They are the house pattern for a structured proof and for a proof verdict.
    `briefs/04-midpoint-critic.md` and `briefs/07-midpoint-critic-r2.md` are the critic briefs
@@ -49,7 +51,8 @@ Everything executable rests on these being true as stated, including their const
    line 37); Schwartz–Zippel `gt-03-prelim.tex:856`; Tseitin, arithmetization, succinct 5SAT,
    `prop:zero-basis` (1281), `thm:pcp-decider` (1455), `fig:pcpverifier` (1585) in
    `gt-10-answer-reduction.tex`; `ground-truth/nw19/` for the NW19 gadget C8 refers to. Known
-   source typos are listed in `CLAUDE.md`.
+   source typos: Def. `def:tseitin` writes `\formula(x,s)` for `\formula(x,w)`; Def.
+   `def:formula-arithmetization` writes `\F_q^{m'}` for `\F_q^{m}`.
 
 The skill file `~/.claude/skills/rk-light/SKILL.md` that older briefs cite does not exist on
 this machine. Its rules, as far as this campaign needs them, are stated in this brief.
