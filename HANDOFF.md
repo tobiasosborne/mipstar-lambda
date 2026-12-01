@@ -54,7 +54,7 @@ is the original mandate. Session history is in `worklog/` and the git log.
   restated around TB7b.
 - Final assessment (`docs/assessment.md`): finish and publish.
 - Tutorial: C15 text, certificate tree, C14; then rebuild the site.
-- Analytic document: status chips and statements once the proof campaign ends.
+- Analytic document: brought in line with the proof campaign (2026-12-01; 105 pp; `verdicts/analytic-doc-proofs-r2.md` PASS). Fix the Julia `D_{M,λ}` at `n=1` and align the code with C20 (see the proof-campaign section).
 - `README.md` describes an earlier state (989 assertions, 97 mutants, 27 verdicts) and the
   old review loop.
 
@@ -113,4 +113,4 @@ Code findings (not fixed): the Julia `D_{M,λ}` returns no bit at `n=1` (non-hal
 inner budget `FuelBound(1,λ)=1`); Julia `halts_within` at `1+steps` violates the bounded-work
 interface (C20 re-tariffs it); other departures of the code from C20 are listed in
 `verdicts/proof-C20-r1.md` §5; the code uses neither the paper nor the amended PCP tuple.
-Open: C15 (left to the advisor); the analytic document's W5 review (`verdicts/analytic-doc-proofs-r1.md`).
+Analytic document (W5): briefs 124, 129, 131; review r1 FAIL(AD-r1-1: an unproved total time bound in (9.4)) → repair → r2 PASS (`verdicts/analytic-doc-proofs-r2.md`); 105 pp, 0 undefined references. Open: C15 (left to the advisor).
