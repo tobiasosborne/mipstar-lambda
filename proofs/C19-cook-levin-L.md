@@ -120,7 +120,7 @@ For an explicit common size bound, put $B=10+2m+|v|+|\mathrm{bin}(F)|+2Q+\sigma$
 
 ## Instantiation on C20 (2026-12-01)
 
-For the C20 packed five-argument interface, take $E$ to be the packed evaluator tested for tagged Bit-one. C20 Realization ⟨1⟩4.1–6 gives the clock $C(1+|d|+|\mathrm{enc}_5(u)|+F)^{16}$ and hence discharges P at lines 7 and 111 with $e=16$. C20 Realization ⟨1⟩1.5 and ⟨1⟩5 give the literal codec and C16 conventions used at line 110. See `proofs/C20-L-realization.md:29,65–85`.
+For the C20 packed five-argument interface, take $E$ to be the packed evaluator tested for tagged Bit-one. C20 Realization ⟨1⟩4.1–6 gives the clock $C(1+|d|+|\mathrm{enc}_5(u)|+F)^{16}$ and hence discharges P at lines 7 and 111 with $e=16$. C20 Realization ⟨1⟩1.5 and ⟨1⟩5 give the literal codec and C16 conventions used at line 110. The uniform theorem above retains P, and the proof of P in C20 cites only uniform deductions from C16–C18, so it precedes this C19 instantiation. See `proofs/C20-L-realization.md:29,65–89`.
 
 One fixed single-physical-head simulator has a radius-one transition predicate on valid marked rows. For every admitted closed five-argument description $d=\mathrm{ser}(t)$ of the declared interface, natural $n,F,Q,\sigma$ and strings $x,y$ with $|d|\le\sigma$, $|x|,|y|\le Q$, the uniform signed-clause circuit has index width $m=O(\log(F+2)+\log(\sigma+2))$ and size and construction time polynomial in $|\mathrm{bin}(n)|,\log(F+2),Q+1,\sigma+1$. For each assignment $A,B$ to the two $2F$-bit answer blocks, a completion exists exactly when $A=P_F(p)$, $B=P_F(q)$ for strings of length at most $F$ whose packed external evaluation at fuel $F$ accepts on $(\mathrm{bin}(n),x,y,p,q)$.
 

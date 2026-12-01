@@ -29,3 +29,7 @@ The four accepted proofs now include “Instantiation on C20 (2026-12-01)” at 
 ## Nits applied (C20 r1)
 
 Applied C20-r1-1 through C20-r1-5 from `verdicts/proof-C20-r1.md`. The specification now fixes readiness of Fix in every operand slot, classifies the four structural byte errors and their outcomes, states the ready-application, product and quoted-pair construction costs locally, and identifies q as the digit count of the halting step limit. Section 6 records the six additional Julia departures D1–D6. The review authorized promotion with these edits to the specification.
+
+## Nits applied (instantiation r1)
+
+Applied C16C19-r1-1 through C16C19-r1-5 from `verdicts/proof-C16-C19-C20inst-r1.md`. C16 now specifies the packed and splice domains. C17 identifies the single List(Bytes) literal, and C17 and C18 identify the paper encoding and the fixed-arity hardwiring bound. C18’s optional corollary records C17’s PROVED status. Each of the four instantiations identifies the uniform results on which C20 builds before its conclusions are used downstream.
