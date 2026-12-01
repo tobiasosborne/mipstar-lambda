@@ -160,28 +160,6 @@ const TB6_CONJUNCT_MUTANTS = (
            "        return true\n", "tb6b_negative"),
 )
 
-# D2: the calibrated gates' red witnesses inflate a BODY, never the kernel. verdicts/tb7-r1.md T7-7 (brief 93 C):
-# the inflation is MEASURED -- the body waits until its own elapsed time exceeds (K + 1) x the recorded kernel
-# SUITE_CALIBRATION -- so ratio > K + 1 under any load (K + 1 kernel CALLS left TB5 at ratio 3.91 < 4, SURVIVED).
-const TB6A_GATE_BODY_INFLATED_MUTANT = Mutant(
-    "TB6 M6a-gate-body-inflated tb6a_audit_body_beyond_K_plus_1_kernels_measured",
-    "test/tb6a_audit.jl",
-    "tb6a_audit_elapsed = (time() - tb6a_started)   # the audit proper: testsets (1) and (2)",
-    "while time() - tb6a_started <= (CALIBRATED_GATES.tb6a_audit.K + 1) * SUITE_CALIBRATION\n    sleep(0.05)\nend\ntb6a_audit_elapsed = (time() - tb6a_started)   # the audit proper: testsets (1) and (2)",
-    "tb6a_gate", "tb6a_gate ratio<18 => false")
-const TB6B_GATE_BODY_INFLATED_MUTANT = Mutant(
-    "TB6 M6b-gate-body-inflated tb6b_M_transcripts_beyond_K_plus_1_kernels_measured",
-    "test/tb6b_introspect.jl",
-    "        TB6B_LOG[:M_transcript_seconds] = (time() - started)",
-    "        while time() - started <= (CALIBRATED_GATES.tb6b_M.K + 1) * SUITE_CALIBRATION\n            sleep(0.05)\n        end\n        TB6B_LOG[:M_transcript_seconds] = (time() - started)",
-    "tb6b_gate", "tb6b_walls E ratio<33 => true M ratio<21 => false")
-const TB5_GATE_BODY_INFLATED_MUTANT = Mutant(
-    "TB5 M5-gate-body-inflated tb5_transcripts_beyond_K_plus_1_kernels_measured",
-    "test/tb5_repeat.jl",
-    "        TB5_LOG[:transcript_seconds] = (time() - started)",
-    "        while time() - started <= (CALIBRATED_GATES.tb5_transcripts.K + 1) * SUITE_CALIBRATION\n            sleep(0.05)\n        end\n        TB5_LOG[:transcript_seconds] = (time() - started)",
-    "tb5_gate", "tb5_walls transcripts ratio<4 => false")
-
 # D3: a determined stabilizer outcome sampled freely -- the enumerator's total mass stays one, the distribution
 # changes; caught by the dense reference and the leaf pins, never by a mass check.
 const TB6_FORCED_OUTCOME_FREE_MUTANT = Mutant(
@@ -332,8 +310,8 @@ const TB6_IN_V_EVEN_PARITY_MUTANT = Mutant(
     "_in_V(v::AbstractVector{Bool}, s::Int) = iseven(count(identity, v[s+1:end]))",
     "tb6b_tail_parity", "MUTATION_EXPECTED_RULE tail_parity rejected=false")
 
-const TB6_REPAIR_R1_MUTANTS = (TB6_IN_V_EVEN_PARITY_MUTANT, TB6_CONJUNCT_MUTANTS..., TB6A_GATE_BODY_INFLATED_MUTANT, TB6B_GATE_BODY_INFLATED_MUTANT,
-                               TB5_GATE_BODY_INFLATED_MUTANT, TB6_FORCED_OUTCOME_FREE_MUTANT, TB6_CHARGE_BRANCH_MUTANT,
+const TB6_REPAIR_R1_MUTANTS = (TB6_IN_V_EVEN_PARITY_MUTANT, TB6_CONJUNCT_MUTANTS...,
+                               TB6_FORCED_OUTCOME_FREE_MUTANT, TB6_CHARGE_BRANCH_MUTANT,
                                TB6_LITERAL_SUFFIX_REGISTER_MUTANT, TB6A_REQUIRE_IMAGE_CHARGE_MUTANT, TB6_PROBE_FROM_INPUT_MUTANT,
                                TB6_FUEL_ATTEMPTED_CLAMPED_MUTANT, TB6_NESTED_DEPTH_MUTANT, TB7_CURRENCY_FLAT_CHARGE_MUTANT, TB7_LOWER_SAMPLER_ARITY_MUTANT, TB6_IN_V_MUTANT, TB6_NESTED_TIMEOUT_UNCHARGED_MUTANT,
                                TB6_MEMBERSHIP_DISPATCH_BYPASS_MUTANT, TB6_IN_V_FIRST_TAIL_ONLY_MUTANT,

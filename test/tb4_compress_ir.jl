@@ -14,31 +14,8 @@ const TB4_CACHE = Dict{Symbol,Any}()
 const TB4_LAMBDA = 1024
 const TB4_ROOT = normpath(joinpath(@__DIR__, ".."))
 
-# Budget gate (verdicts/tb4-r1.md O13; tb4-r2.md NEW-3; tb1-r5 N33): the
-# TB4 body budget -- 6 s IN-SUITE, DESIGN 5.6 -- is enforced as a
-# clock-calibrated RATIO, not a wall clock. A fixed GF(8) kernel is timed
-# in-process here, before any testset; at the end of a whole-file run the
-# body wall divided by that calibration must stay below TB4_RATIO. The gate
-# only ever runs in-suite, so the constant derives from the IN-SUITE kernel
-# rate: TB4_KERNEL_REFERENCE is the in-suite kernel measured on the
-# reference box (i7-1365U, performance governor, quiet; the runs are listed
-# in DESIGN 5.6), and TB4_RATIO = floor(6 s / TB4_KERNEL_REFERENCE) is the
-# written budget at that rate. The gate line prints the budget the ratio
-# enforces at THIS run's kernel rate (TB4_RATIO * kernel), so the number is
-# reproducible from any suite log. An optional TB4_BUDGET_SECONDS adds a
-# plain wall bound and never loosens the gate.
-function tb4_calibration_kernel()
-    acc = zero(GF8)
-    for _ in 1:20_000, a in field_elements(GF8), b in field_elements(GF8), c in field_elements(GF8)
-        acc += a * b + c
-    end
-    acc
-end
-tb4_calibration_kernel()
-const TB4_CALIBRATION = @elapsed tb4_calibration_kernel()
-const TB4_BUDGET_WRITTEN = 6.0
-const TB4_KERNEL_REFERENCE = 0.154
-const TB4_RATIO = floor(TB4_BUDGET_WRITTEN / TB4_KERNEL_REFERENCE)
+# The TB4 body wall (DESIGN 5.6 budget 6 s in-suite) is printed at the end of
+# a whole-file run, never asserted (CLAUDE.md rule 4).
 const TB4_BODY_STARTED = time()
 
 tb4_input(n::Int) = (n, Bool[], Bool[], Bool[true], Bool[false])
@@ -699,26 +676,6 @@ if tb4_runs("tb4_relabel")
     end
 end
 
-# The budget is the IN-SUITE body (briefs/24-tb4.md section 4; the critic's
-# 6.055 s was measured there): runtests.jl includes tb0_core.jl first, whose
-# TB0_TARGET marks the warm suite process. A standalone `all` run is a
-# cold-JIT run (7-13 s of compilation on this box) and prints ungated; the
-# registry's `tb4_gate` target (empty body) owns the gate's mechanics.
-const TB4_IN_SUITE = isdefined(Main, :TB0_TARGET)
-if TB4_TARGET in ("all", "tb4_gate")
-    tb4_elapsed = time() - TB4_BODY_STARTED
-    tb4_ratio = tb4_elapsed / TB4_CALIBRATION
-    tb4_wall_budget = haskey(ENV, "TB4_BUDGET_SECONDS") ? parse(Float64, ENV["TB4_BUDGET_SECONDS"]) : Inf
-    println("TB4 test-body wall seconds = ", round(tb4_elapsed; digits=3), "; calibration kernel = ",
-            round(TB4_CALIBRATION; digits=4), " s; ratio = ", round(tb4_ratio; digits=1),
-            " (gate ", TB4_RATIO, " = floor(", TB4_BUDGET_WRITTEN, " s / ", TB4_KERNEL_REFERENCE,
-            " s reference in-suite kernel); enforced body budget at this kernel rate = ",
-            round(TB4_RATIO * TB4_CALIBRATION; digits=2), " s; TB4_BUDGET_SECONDS = ", tb4_wall_budget,
-            TB4_IN_SUITE || TB4_TARGET == "tb4_gate" ? "; gated)" : "; ungated: standalone cold-JIT run)")
-    if TB4_IN_SUITE || TB4_TARGET == "tb4_gate"
-        @testset "TB4 budget gate: body / calibration kernel < $(TB4_RATIO) (tb1-r5 N33; verdicts/tb4-r1.md O13)" begin
-            @test tb4_ratio < TB4_RATIO
-            @test tb4_elapsed < tb4_wall_budget
-        end
-    end
+if TB4_TARGET == "all"
+    println("TB4 test-body wall seconds = ", round(time() - TB4_BODY_STARTED; digits=3), " (reported, not asserted)")
 end

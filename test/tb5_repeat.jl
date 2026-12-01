@@ -12,8 +12,7 @@ Base.Experimental.@optlevel 0
 # L89-L136, repetition L200-L220, thm:repetition L229-L258.
 
 const TB5_TARGET = get(ENV, "TB5_TARGET", "all")
-include(joinpath(@__DIR__, "calibration.jl"))   # the suite kernel, idempotent (brief 80 D2)
-tb5_runs(name) = TB5_TARGET in ("all", "tb5_gate") || TB5_TARGET == name   # "tb5_gate": the whole file with its gates (M5-gate-body-inflated)
+tb5_runs(name) = TB5_TARGET == "all" || TB5_TARGET == name
 # The repository root: this file's parent, or (for a mutated copy of this
 # file run from a sandbox by test/mutations/run.jl) the package's own root.
 const TB5_ROOT = isdir(joinpath(@__DIR__, "..", "ground-truth")) ? normpath(joinpath(@__DIR__, "..")) :
@@ -641,13 +640,9 @@ if tb5_runs("tb5_repeat")
         metered = tb5_find(R.certificate, :MeteredCalls)
         @test length(metered) >= 3 && all(m.grade == CHECKED for m in metered)   # S^rep, S^anch, the typed anchor
         println("TB5 (f) warm construction seconds = ", round(TB5_LOG[:construction_seconds]; digits=3),
-                " (DESIGN 10.3 gate < 2); total bytes allocated during construction MiB = ", TB5_LOG[:construction_alloc_MiB],
+                " (reported, not asserted); total bytes allocated during construction MiB = ", TB5_LOG[:construction_alloc_MiB],
                 "; peak RSS delta MiB = ", TB5_LOG[:construction_peak_rss_delta_MiB],
                 "; GC live-heap delta MiB = ", TB5_LOG[:construction_live_delta_MiB])
-        gate = calibrated_gate(:tb5_construction, TB5_LOG[:construction_seconds])     # verdicts/tb6-r1.md O2 (brief 80 D2)
-        println("MUTATION_EXPECTED_RULE tb5_walls construction ratio<", gate.K, " => ", gate.ratio_ok, " wall<", gate.ceiling, " => ", gate.wall_ok)
-        @test gate.ratio_ok && gate.wall_ok
-        @test TB5_LOG[:construction_peak_rss_delta_MiB] < 256
     end
 end
 
@@ -798,10 +793,7 @@ if tb5_runs("tb5_transcripts")
                             frame_components(t.as), frame_components(t.bs)) == (false, [])
         println("MUTATION_EXPECTED_RULE T5-boundary accept9=", bit9, " reject10=", !bit10, " pre_call_log_empty=", isempty(calls10))
         TB5_LOG[:transcript_seconds] = (time() - started)
-        println("TB5 (g) warm transcript seconds = ", round(TB5_LOG[:transcript_seconds]; digits=3), " (DESIGN 10.3 gate < 5)")
-        gate = calibrated_gate(:tb5_transcripts, TB5_LOG[:transcript_seconds])        # verdicts/tb6-r1.md O2 (brief 80 D2)
-        println("MUTATION_EXPECTED_RULE tb5_walls transcripts ratio<", gate.K, " => ", gate.ratio_ok, " wall<", gate.ceiling, " => ", gate.wall_ok)
-        @test gate.ratio_ok && gate.wall_ok
+        println("TB5 (g) warm transcript seconds = ", round(TB5_LOG[:transcript_seconds]; digits=3), " (reported, not asserted)")
     end
 end
 
@@ -902,10 +894,5 @@ if tb5_runs("tb5_tree")
         println("TB5 walls (warm): ", walls, "; total bytes allocated during construction MiB = ", get(TB5_LOG, :construction_alloc_MiB, nothing),
                 "; construction peak RSS delta MiB = ", get(TB5_LOG, :construction_peak_rss_delta_MiB, nothing),
                 "; process peak RSS MiB = ", round(Sys.maxrss() / 2^20; digits=1))
-        if walls.construction !== nothing && walls.transcripts !== nothing
-            gate = calibrated_gate(:tb5_total, walls.construction + walls.transcripts)  # verdicts/tb6-r1.md O2 (brief 80 D2)
-            println("MUTATION_EXPECTED_RULE tb5_walls total ratio<", gate.K, " => ", gate.ratio_ok, " wall<", gate.ceiling, " => ", gate.wall_ok)
-            @test gate.ratio_ok && gate.wall_ok
-        end
     end
 end

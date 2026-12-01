@@ -1,4 +1,4 @@
-# Permanent P97-2/4/5/6 regressions; one target, no clock measurements.
+# Permanent P97-2/4/5 regressions; one target, no clock measurements.
 module TB7ReviewRegressions
 using Test, MIPStarLambda
 Base.Experimental.@optlevel 0
@@ -110,33 +110,6 @@ function fallback_checks(C)
     end
 end
 
-# Evaluate the actual capture expressions with synthetic time/stat values.
-# This covers the callers that used to round before calibrated_gate saw e.
-function captured_elapsed(file, lhs, elapsed)
-    line = only(filter(l -> startswith(strip(l), lhs * " = "), readlines(joinpath(@__DIR__,file))))
-    rhs = Meta.parse(first(split(split(line," = ";limit=2)[2],"#")))
-    f = Core.eval(@__MODULE__, :((time, started, tb6a_started, stats) -> $rhs))
-    Base.invokelatest(f, () -> elapsed, 0.0, 0.0, (;time=elapsed))
-end
-function boundary_checks()
-    @testset "P97-6 raw elapsed at sub-millisecond boundaries" begin
-        sites = (("tb5_repeat.jl","TB5_LOG[:construction_seconds]",4),
-                 ("tb5_repeat.jl","TB5_LOG[:transcript_seconds]",4),
-                 ("tb6a_audit.jl","tb6a_audit_elapsed",18),
-                 ("tb6b_introspect.jl","TB6B_LOG[Symbol(f.name, :_construction_seconds)]",21),
-                 ("tb6b_introspect.jl","TB6B_LOG[:E_transcript_seconds]",33),
-                 ("tb6b_introspect.jl","TB6B_LOG[:M_transcript_seconds]",21))
-        for (file,lhs,K) in sites
-            c = 0.00001
-            e = (K+1)*c + 0.000001
-            @test e > (K+1)*c && round(e;digits=3) == 0
-            got = captured_elapsed(file,lhs,e)
-            @test got == e
-            @test got/c > K
-            @test captured_elapsed(file,lhs,(K-0.1)*c)/c < K
-        end
-    end
-end
 
 function run_checks()
     @testset "TB7 review regressions" begin
@@ -144,7 +117,6 @@ function run_checks()
         certificate_checks(C)
         content_checks(C)
         fallback_checks(C)
-        boundary_checks()
         @testset "CHECKED census and retained fixture evidence" begin
             ns = A._nodes(C.certificate)
             @test length(ns) == 317 && [count(n -> n.grade == g,ns) for g in instances(Grade)] == [34,133,70,62,18]

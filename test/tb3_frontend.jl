@@ -227,7 +227,6 @@ if tb3_runs("tb3_eval")
                 " starved=", typeof(eval_program(trivial, TB3_INPUT, 2).result))
         @test looped.result isa OutOfFuel
         @test looped.used == 300
-        @test seconds < 5
         # Fix with a terminating body: the fixed point of the trivial body.
         fixed = Fix(Lambda(5, If(tb3_true(), tb3_true(), Eval(Hole(:self_code, :Decider), (), FuelLiteral(1)))))
         @test eval_program(fixed, TB3_INPUT, 10).result.value === true

@@ -9,9 +9,7 @@ Base.Experimental.@optlevel 0
 # introspection decider dispatches its tests on every oriented pair of G^intro INSIDE the composed Compress --
 # the regime TB7 cannot reach (Q_I = 2 < 9: zero dispatch, verdicts/tb7-r1.md T7-6). Honest transcripts come from
 # the exact stabilizer simulation of DESIGN 11.5 against the input verifier's copy decider (a = x, b = y).
-# Ungated: no calibrated K yet (a critic sets K from a quiet measurement; brief 80 D2).
 const TB7B_TARGET = get(ENV, "TB7B_TARGET", "all")
-include(joinpath(@__DIR__, "calibration.jl"))
 tb7b_runs(name) = TB7B_TARGET == "all" || TB7B_TARGET == name
 const M7B = MIPStarLambda
 const TB7B_CACHE = Dict{Symbol,Any}()
@@ -157,4 +155,4 @@ if tb7b_runs("tb7b_corrupt")
 end
 
 end
-println("TB7b wall seconds = ", round(time() - TB7B_STARTED; digits=3), " (ungated)")
+println("TB7b wall seconds = ", round(time() - TB7B_STARTED; digits=3), " (reported, not asserted)")

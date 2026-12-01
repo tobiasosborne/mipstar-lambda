@@ -258,8 +258,6 @@ include("tb3_r2.jl")
 include("tb4_compress.jl")
 # briefs/39-tb5-descriptions-repeat.md: the TB5 mutants (M5-*, M-factor-partition, M9-*, per-check-family).
 include("tb5_repeat.jl")
-# briefs/77-tb5-repair-r1.md: the TB0 ratio gate's red witness (suite driver mutant).
-include("tb5_gate.jl")
 # briefs/43-tb6-introspect.md: the TB6 mutants (M6-*, M-factor-partition, M-detype-view-orientation, M-intro-fuel, TB6a's three).
 include("tb6_introspect.jl")
 # Brief 44: the eleven M7 construction mutations and Pad's terminal walk.
@@ -310,9 +308,6 @@ const TB3_MUTANTS = (TB3_ACC_MUTANT, TB3_SIZE_MUTANT, TB3_FUEL_MUTANT,
 
 function _rung(mutant::Mutant)
     mutant.target == "runner_channel" && return (:runner, "mutations/runner_channel.jl", "RUNNER_TARGET", "runner_channel")
-    # The suite driver itself (the TB0 calibration-ratio gate lives there):
-    # the whole suite runs, TB0 selected in full.
-    mutant.target == "tb0_gate" && return (:suite, "runtests.jl", "TB0_TARGET", "all")
     startswith(mutant.target, "tb6a_") && return (:tb6a, "tb6a_audit.jl",
         "TB6A_TARGET", mutant.target)
     startswith(mutant.target, "tb6b_") && return (:tb6b, "tb6b_introspect.jl",
@@ -483,16 +478,13 @@ function isolated_mutant(mutant::Mutant, index::Int, temporary::String)
     occurrences == 1 || error("mutation $(mutant.label) matched $occurrences source sites")
     mutated_path = joinpath(sandbox, basename(mutant.source))
     document = startswith(mutant.source, "docs/") || startswith(mutant.source, "ground-truth/")
-    # A mutant of a rung TEST file is also run from a shadow tree: the rung
-    # files include `joinpath(@__DIR__, "calibration.jl")` (brief 80 D2), so a
-    # mutated copy written alone into the sandbox died on load -- the five
-    # test-file gate mutants were scored SURVIVED / KILLED-BY-CRASH on a
-    # SystemError, never on their gate (found 2026-09-22).
+    # A mutant of a rung TEST file is also run from a shadow tree: rung files
+    # include siblings relative to @__DIR__ (e.g. tb7_review_regressions.jl),
+    # so a mutated copy written alone into the sandbox would die on load.
     test_file = startswith(mutant.source, "test/")
-    if rung == :suite || document || test_file
-        # A mutant of the suite driver includes its sibling rung files
-        # relative to itself and those read ground-truth/docs relative to
-        # their own directory; a mutant of a DOCUMENT (brief 78, NEW-4) is
+    if document || test_file
+        # A rung test file reads ground-truth/docs relative to its own
+        # directory; a mutant of a DOCUMENT (brief 78, NEW-4) is
         # read by the rung's test file relative to its own directory. Either
         # way the sandbox shadows the repository (every top-level entry
         # linked, the mutated file's directory rebuilt from links) with only
@@ -563,7 +555,7 @@ queue = Tuple{String,Mutant}[]
 for (name, mutants) in (("TB0", MUTANTS), ("TB1", TB1_MUTANTS),
                         ("TB2", TB2_MUTANTS), ("TB3", TB3_MUTANTS),
                         ("TB4", TB4_MUTANTS), ("TB5", TB5_MUTANTS),
-                        ("SUITE", SUITE_MUTANTS), ("TB6", TB6_QUEUE),
+                        ("TB6", TB6_QUEUE),
                         ("TB7", TB7_MUTANTS), ("PROBE", RUNNER_PROBES)), mutant in mutants
     selected(mutant) && push!(queue, (name, mutant))
 end
@@ -571,14 +563,7 @@ baseline_keys = unique(baseline_key(mutant) for (_, mutant) in queue)
 jobs = vcat([(:baseline, key) for key in baseline_keys],
             [(:mutant, entry) for entry in queue])
 outcomes = mktempdir() do temporary
-    # The whole-suite TB0 gate is a wall/ratio measurement. Four independent
-    # Julia workers made its unmutated baseline exceed both ceilings while
-    # the same tree passed the suite in isolation (2026-09-25: 75.086 s and
-    # ratio 62.9 under MUTATION_JOBS=4). Run that baseline and its body-
-    # inflation mutant alone; all ordinary targets still use four workers.
     result = Vector{Any}(undef, length(jobs))
-    suite_job(i) = jobs[i][1] == :baseline ? jobs[i][2][1] == "runtests.jl" :
-                   _rung(last(jobs[i][2]))[1] == :suite
     run_index(i) = begin
         kind, payload = jobs[i]
         kind == :baseline ? unmutated_baseline(payload, i, temporary) :
@@ -586,13 +571,9 @@ outcomes = mktempdir() do temporary
     end
     baseline_range = 1:length(baseline_keys)
     mutant_range = (length(baseline_keys) + 1):length(jobs)
-    for indices in ([i for i in baseline_range if !suite_job(i)],
-                    [i for i in baseline_range if suite_job(i)],
-                    [i for i in mutant_range if !suite_job(i)],
-                    [i for i in mutant_range if suite_job(i)])
+    for indices in (collect(baseline_range), collect(mutant_range))
         isempty(indices) && continue
-        concurrent = length(indices) > 1 && !suite_job(first(indices))
-        batch = concurrent ? asyncmap(run_index, indices; ntasks=MUTATION_JOBS) : map(run_index, indices)
+        batch = asyncmap(run_index, indices; ntasks=MUTATION_JOBS)
         for (i, value) in zip(indices, batch)
             result[i] = value
         end

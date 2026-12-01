@@ -11,9 +11,8 @@ Base.Experimental.@optlevel 0
 # L394-L500, L550-L579, L641-L684). No theorem claim.
 
 const TB6A_TARGET = get(ENV, "TB6A_TARGET", "all")
-tb6a_runs(name) = TB6A_TARGET in ("all", "tb6a_gate") || TB6A_TARGET == name   # "tb6a_gate": the whole file with its gate (M6a-gate-body-inflated)
+tb6a_runs(name) = TB6A_TARGET == "all" || TB6A_TARGET == name
 const M6 = MIPStarLambda
-include(joinpath(@__DIR__, "calibration.jl"))   # the suite kernel, idempotent (brief 80 D2)
 tb6a_started = time()
 
 # Hand transcription (independent of src/introspect/pauli_types.jl): the
@@ -241,15 +240,4 @@ end
 
 tb6a_elapsed = (time() - tb6a_started)
 println("TB6a audit wall seconds (testsets 1-2) = ", round(tb6a_audit_elapsed; digits=3), "; with the _require_image measurement = ", round(tb6a_elapsed; digits=3),
-        " (DESIGN 11.6 target < 1 s; measured in-suite 2.5 s, first-use compilation of the Pauli maps and guards; the gate is the calibrated ratio CALIBRATED_GATES.tb6a_audit, brief 80 D2)")
-if TB6A_TARGET in ("all", "tb6a_gate")
-    # verdicts/tb6-r1.md O2 (brief 80 D2): the absolute 5 s wall (1.8x headroom over the quiet 2.765 s) broke the
-    # suite baseline under the runner's own 4-way load; the gate is now the calibrated ratio K = 18 (3.1x headroom
-    # over the quiet ratio 5.76; the runner's loaded ratio was 4.25) plus an absolute ceiling its load cannot reach.
-    gate = calibrated_gate(:tb6a_audit, tb6a_audit_elapsed)
-    println("MUTATION_EXPECTED_RULE tb6a_gate ratio<", gate.K, " => ", gate.ratio_ok, "; wall<", gate.ceiling, " => ", gate.wall_ok)
-    @testset "TB6a in-suite audit calibrated gate: body / kernel < $(gate.K) (measured $(round(gate.ratio; digits=2)); $(round(tb6a_audit_elapsed; digits=3)) s, ceiling $(gate.ceiling) s; the 1 s design target is missed by first-use compilation)" begin
-        @test gate.ratio_ok
-        @test gate.wall_ok
-    end
-end
+        " (reported, not asserted; DESIGN 11.6 target < 1 s)")
