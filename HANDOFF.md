@@ -12,11 +12,15 @@ is the original mandate. Session history is in `worklog/` and the git log.
   implements `Compress = Repeat ∘ AnswerReduce ∘ Introspect` on verifier descriptions as a
   ladder of rungs TB0–TB7, plus TB7b (the regime where the introspection predicates dispatch
   inside the composed Compress). Tests in `test/`, mutation tests in `test/mutations/`.
-- **Last full runs** (2026-10-18, Threadripper/WSL2, Julia 1.12.5, quiet): suite 18309 pass /
-  1 broken, exit 0; mutation registry 253 of 254 killed, exit 1. The one miss is the unmutated
-  `tb7_gate` baseline at ratio 198.2–199.1 against a wall-clock gate `K = 198`; it is a timing
-  gate, not a code defect. Nothing has been run on the current machine (i7-1365U laptop,
-  Julia 1.13.3, package not instantiated).
+- **Last runs.** 2026-12-01, this laptop (i7-1365U, Julia 1.13.3, heavily loaded by other
+  work): suite **18264 pass / 1 broken, exit 0** in 22 min 30 s. That is the 18309 of the
+  last run elsewhere minus the 45 timing assertions removed today. The mutation registry was
+  started on the same tree and stopped unfinished at wind-up after about an hour; it has not
+  completed on this machine. Last complete registry: 2026-10-18 elsewhere, 253 of 254 killed,
+  the one miss being a timing baseline that no longer exists.
+- **No timing gates.** The suite and registry no longer assert wall-clock time, calibration
+  ratios or memory; they are printed only (merge `2d40abf`). Step counts, fuel bounds and
+  size refusals are deterministic and still asserted.
 - **Claims** (`claims/CLAIMS.md`):
   - C1–C4c, C8–C13: TESTED, each with a converged review.
   - C6, N1 (midpoint toy): PROVED.
@@ -32,31 +36,50 @@ is the original mandate. Session history is in `worklog/` and the git log.
     `verdicts/proof-*`). C16–C19 hold without interface hypotheses on the completed language C20.
     C22a–e, C25: REFUTED (sketched clauses and the old C7 closure reading, with counterexamples).
     Outcome per claim at the end of this file.
-- **Documents.** Analytic document `docs/analytic/` (94 pages, 110 figures; last review found
-  one typographic issue, since repaired, not re-confirmed). `docs/assessment.md` is a draft
+- **Documents.** Analytic document `docs/analytic/` (105 pages; rebuilt 2026-12-01 to state
+  exactly what the proof campaign proved; `verdicts/analytic-doc-proofs-r2.md` PASS). `docs/assessment.md` is a draft
   whose second review is incomplete. Tutorial `docs/tutorial/compress-explained.html`
   (published; its C14/C15 chapters predate the TB6/TB7 repairs).
 
-## Known gaps in the implementation
+## Known gaps
 
-- The actual-`D1` PCP game is not executed (`P_pcp_encodes_D1 = FAIL`, printed as such): the
-  PCP proof lives on `2^{m'}` points and is out of reach at the real decider's size (FD1 below).
-- The production symbolic description (parameters as ASTs in `n` instead of u32 literals) does
-  not exist: `@test_broken` at `test/tb7_compress.jl:68`.
-- Acceptance at TB6 is under explicit toy child fuel, not the source's child timeout.
-- C1 has no uniform sampling in `GF(2^11)^16`.
-- Every wall-clock gate in the suite is calibrated to one machine (`test/calibration.jl`), so
-  suite and registry exit codes are machine-dependent.
+Mathematical claims are all PROVED or REFUTED. What is not closed:
 
-## Open work
+- **Faithfulness.** Nothing proves that the three stages as implemented build the paper's
+  verifiers in general; the TESTED rows check it on toy instances. This is the theorem that
+  would transfer the paper's conclusion to this code. Large, routine, not started.
+- **Departures from the literal source.** F1–F4 (`docs/findings.md`) and the source repairs
+  listed under "Findings" are places where we concluded the text fails as written and changed
+  the construction. If the paper is correct, each is a typo or our misreading; comparing them
+  against a formalisation of the paper, if one exists, would settle each.
+- **Scale.** The actual-`D1` PCP game is not executed (`P_pcp_encodes_D1 = FAIL`, printed as
+  such): the honest proof lives on `2^{m'}` points. At every size that runs, the paper's
+  parameter guards fail and the code refuses to invoke the theorem. Not fixable in this repo
+  without a prover-efficient PCP that keeps the queries conditionally linear (FD2 below).
+- **Production parameters.** The symbolic description (parameters as ASTs in `n`, the paper's
+  universal constants) does not exist: `@test_broken` at `test/tb7_compress.jl:68`.
+- **Code defects found by the proof campaign, not fixed.** The Julia `D_{M,λ}` returns
+  OutOfFuel, never a bit, at `n = 1` on its non-halting branch (`src/ir/programs.jl:943–1073`,
+  `src/compress.jl:80–93`; C21 proves a corrected total diagonal). `halts_within` is charged
+  `1 + steps`, which violates the bounded-work interface C20 needs. The code uses neither the
+  paper's PCP tuple nor the amended one of C24, and `decouple5` emits no padding clauses.
+  Other departures of the code from the C20 specification: `verdicts/proof-C20-r1.md` §5.
+- C17's time bound does not cover code-valued results; C21 works around it with a printer.
+- Acceptance at TB6 is under explicit toy child fuel. C1 has no uniform sampling in
+  `GF(2^11)^16`.
+- The proofs are written arguments, each read once by one reviewer; nothing is machine-checked.
 
-- Independent review of the TB6 and TB7 repairs (C14, C15), including whether C15 should be
-  restated around TB7b.
-- Final assessment (`docs/assessment.md`): finish and publish.
-- Tutorial: C15 text, certificate tree, C14; then rebuild the site.
-- Analytic document: brought in line with the proof campaign (2026-12-01; 105 pp; `verdicts/analytic-doc-proofs-r2.md` PASS). Fix the Julia `D_{M,λ}` at `n=1` and align the code with C20 (see the proof-campaign section).
-- `README.md` describes an earlier state (989 assertions, 97 mutants, 27 verdicts) and the
-  old review loop.
+## Open work, in the order I would take it
+
+1. Run the mutation registry to completion on the merged tree (about 1–2 h here at 4 jobs).
+   If a mutant survives or a baseline fails, fix or revert `2d40abf`.
+2. Fix the `n = 1` defect and the `halts_within` tariff, failing test first; bring the code in
+   line with C20.
+3. One review of the TB6 and TB7 repairs (C14, C15), by running them; restate C15 around TB7b.
+4. Shorten the rows of `claims/CLAIMS.md` to a statement, its scope and pointers (rule 2).
+5. Finish `docs/assessment.md`; tutorial chapters for C14/C15 and the new proofs; rebuild the
+   site (`python3 tools/build_site.py`).
+6. The faithfulness theorem; the production symbolic description.
 
 ## Future directions (user + orchestrator discussion, 2026-09-27)
 Premise (user): nobody has implemented these constructions before, so an executable version is a place to look for new insight. **Status of everything below: DISCUSSION, not claims.** It is the orchestrator's reasoning from general knowledge and from the TB0 parameters, NOT re-derived from `ground-truth/`; nothing here may enter `claims/CLAIMS.md` or a document before it is checked against the gt slices and, where it touches the literature, a literature search.
