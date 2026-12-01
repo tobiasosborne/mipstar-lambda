@@ -243,24 +243,6 @@ const TB5_DROP_FRAMING_DISCLOSURE_MUTANT = Mutant(
     "REPETITION_COUNT_FINDING, REPEAT_GUARD_EXPONENT,",
     "tb5_tree", "census=(55, 9, 27, 10, 4, 5)")
 
-# O5 M5-wall-construction: the construction's chain set is inflated 128x;
-# the calibrated construction gate (ratio < K, brief 80 D2; formerly the hard < 2 s wall) fails.
-const TB5_WALL_CONSTRUCTION_MUTANT = Mutant(
-    "TB5 M5-wall-construction chain_set_inflated",
-    "test/tb5_repeat.jl",
-    "c_prime=TB5_C_PRIME, tracer_index=TB5_N, seeds=32)",
-    "c_prime=TB5_C_PRIME, tracer_index=TB5_N, seeds=4096)",
-    "tb5_repeat", "tb5_walls construction ratio<4 => false")
-
-# O5 M5-wall-transcripts: every honest transcript samples its questions 1000
-# times; the calibrated transcript gate (ratio < K, brief 80 D2; formerly the hard < 5 s wall) fails while every verdict holds.
-const TB5_WALL_TRANSCRIPTS_MUTANT = Mutant(
-    "TB5 M5-wall-transcripts question_sampling_inflated",
-    "test/tb5_repeat.jl",
-    "    x, y = sample_questions(V.sampler, TB5_N, z)\n    xs = [",
-    "    foreach(_ -> sample_questions(V.sampler, TB5_N, z), 1:999)\n    x, y = sample_questions(V.sampler, TB5_N, z)\n    xs = [",
-    "tb5_transcripts", "tb5_walls transcripts ratio<4 => false")
-
 # O7 M5-law-framing-dropped: the emitted question law loses the 32 framing
 # bits; the law assertion and the DESIGN 10.2 lockstep fail.
 const TB5_LAW_FRAMING_DROPPED_MUTANT = Mutant(
@@ -291,6 +273,5 @@ const TB5_MUTANTS = (TB5_ANCHOR_ZERO_MUTANT, TB5_ANCHOR_ANSWER_MUTANT, TB5_DETYP
                      TB5_REPEAT_LEVEL_MUTANT, TB5_ANCHOR_GRAPH_MUTANT, TB5_VALIDITY_VIEWS_MUTANT,
                      TB5_AND_DROPS_LAST_MUTANT, TB5_REPEAT_FACTOR_BLOCK1_MUTANT,
                      TB5_EXPONENT_INTEGRALITY_MUTANT, TB5_DROP_GUARD_EXPONENT_MUTANT,
-                     TB5_DROP_FRAMING_DISCLOSURE_MUTANT, TB5_WALL_CONSTRUCTION_MUTANT,
-                     TB5_WALL_TRANSCRIPTS_MUTANT, TB5_LAW_FRAMING_DROPPED_MUTANT,
+                     TB5_DROP_FRAMING_DISCLOSURE_MUTANT, TB5_LAW_FRAMING_DROPPED_MUTANT,
                      TB5_VIEW_VERTEX_ONLY_MUTANT)

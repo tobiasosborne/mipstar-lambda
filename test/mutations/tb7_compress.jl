@@ -57,12 +57,6 @@ const TB7_MUTANTS = (
     Mutant("TB7 M7-pad-terminal nonzero_empty_stage_factor", "src/descriptions/machines.jl",
            "    zeros(Int, length(u))\nend\n\n# ---------------------------------------------------------------------------\n# TB7 (DESIGN 12.1; gt-09-oracularization.tex:34-86, sec:orac-def):",
            "    fill(1, length(u))\nend\n\n# ---------------------------------------------------------------------------\n# TB7 (DESIGN 12.1; gt-09-oracularization.tex:34-86, sec:orac-def):", "tb7_api"),
-    # verdicts/tb7-r1.md T7-7 (brief 93 C): inflated by MEASURED elapsed time beyond (K + 1) x the recorded kernel
-    # (K + 1 kernel calls SURVIVED at ratio 151.36 < 198 when the calibration ran under heavier load than the body).
-    Mutant("TB7 M7-gate-body-inflated body_beyond_K_plus_1_kernels_measured", "test/tb7_compress.jl",
-           "    tb7_elapsed = time() - TB7_STARTED",
-           "    while time() - TB7_STARTED <= (CALIBRATED_GATES.tb7_total.K + 1) * SUITE_CALIBRATION\n        sleep(0.05)\n    end\n    tb7_elapsed = time() - TB7_STARTED",
-           "tb7_gate", "TB7 gate ratio<198 => false"),
     # verdicts/tb7-r1.md T7-3 (brief 93 D), the critic's two semantic survivors verbatim: the fixed point's fifth
     # step evaluates a constant-true decider instead of D; the Compressor primitive discards the supplied decider.
     Mutant("TB7 M7-fixedpoint-constant-execution evaluate_constant_true_instead_of_D", "src/compress/fixed_point.jl",

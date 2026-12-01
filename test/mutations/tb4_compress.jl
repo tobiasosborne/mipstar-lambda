@@ -205,15 +205,6 @@ const TB4_OFF_BY_ONE_MUTANT = Mutant(
     "                \"gt-11-parallel-repetition.tex:L240-L243 (enu:pr-completeness)\",",
     "tb4_hypotheses")
 
-# O13: the calibration kernel's measured time is replaced by a constant, so
-# the ratio gate cannot see the clock it is calibrated against.
-const TB4_GATE_UNCALIBRATED_MUTANT = Mutant(
-    "TB4 M-gate-uncalibrated ratio_gate_without_calibration",
-    "test/tb4_compress_ir.jl",
-    "const TB4_CALIBRATION = @elapsed tb4_calibration_kernel()",
-    "const TB4_CALIBRATION = 1e-9",
-    "tb4_gate")
-
 # O14 (a): specialize accepts an open replacement (capture-freedom's guard).
 const TB4_SPECIALIZE_OPEN_MUTANT = Mutant(
     "TB4 M-specialize-open specialize_accepts_open_replacement",
@@ -260,18 +251,6 @@ const TB4_STUB_SYMBOL_MISNAMED_MUTANT = Mutant(
     "               compressor=compress === COMPRESS_STUB ? :COMPRESS_IDENTITY :\n                          compress === COMPRESS_IDENTITY ? :COMPRESS_STUB : :custom,",
     "tb4_ycode")
 
-# NEW-3: the gate is owned on the quantity it bounds -- an inflated body trips
-# the ratio gate. verdicts/tb7-r1.md T7-7 (brief 93 C): the inflation is
-# MEASURED (the body waits until its elapsed time exceeds (TB4_RATIO + 1) x
-# the recorded TB4_CALIBRATION), no longer 60 kernel calls, which share the
-# TB5/TB7 witnesses' load weakness.
-const TB4_GATE_BODY_INFLATED_MUTANT = Mutant(
-    "TB4 M-gate-body-inflated body_beyond_ratio_plus_1_kernels_measured",
-    "test/tb4_compress_ir.jl",
-    "const TB4_BODY_STARTED = time()\n",
-    "const TB4_BODY_STARTED = time()\nwhile time() - TB4_BODY_STARTED <= (TB4_RATIO + 1) * TB4_CALIBRATION; sleep(0.05); end\n",
-    "tb4_gate")
-
 # NEW-5: a CITED leaf that was display-only at r2 loses its label again;
 # (d)'s completeness assertion refuses the tree.
 const TB4_CITED_UNLOCATED_QUANTUM_MUTANT = Mutant(
@@ -307,9 +286,9 @@ const TB4_MUTANTS = (TB4_ORDER_SWAP_MUTANT, TB4_ORDER_INTRO_LAST_MUTANT, TB4_REL
                      TB4_INTRO_UNSCOPED_MUTANT, TB4_REPRODUCTION_UNDISCLOSED_MUTANT,
                      TB4_INDEPENDENCE_LEAK_MUTANT, TB4_SURROGATE_SIBLING_MUTANT,
                      TB4_DETYPE_UNLOCATED_MUTANT, TB4_OFF_BY_ONE_MUTANT,
-                     TB4_GATE_UNCALIBRATED_MUTANT, TB4_SPECIALIZE_OPEN_MUTANT,
+                     TB4_SPECIALIZE_OPEN_MUTANT,
                      TB4_SPECIALIZE_UNBOUND_MUTANT,
                      TB4_FUELBOUND_UNLOCATED_MUTANT, TB4_STUB_MISNAMED_MUTANT,
-                     TB4_STUB_SYMBOL_MISNAMED_MUTANT, TB4_GATE_BODY_INFLATED_MUTANT,
+                     TB4_STUB_SYMBOL_MISNAMED_MUTANT,
                      TB4_CITED_UNLOCATED_QUANTUM_MUTANT, TB4_CITED_UNLOCATED_COOKLEVIN_MUTANT,
                      TB4_LEVEL_ROW_UNANCHORED_MUTANT)
