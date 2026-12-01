@@ -27,3 +27,19 @@ bound and the derivation of the exponent; (d) independence of every constant fro
 inputs and fuel; (e) what downstream (`Compress`, docs/definitions.md) actually needs from
 C17, and whether the proved statements deliver it. If the SKETCH row cannot be promoted, say
 exactly which narrower statements are proved and, if any is promotable, give its row.
+
+## Two required answers (added on relaunch; a first round-1 reviewer was interrupted before
+writing anything, so this is still round 1)
+
+1. **The counterexample, independently.** The proof asserts that the sketched λ-preservation
+   clause is false (a constant-time decider at a small index that ignores a long input, while
+   the quoted/compiled evaluation pays for every input bit). Reconstruct the counterexample
+   yourself from the definitions (do not take the proof's computation on trust): state whether
+   it is valid, against which exact reading of "λ-bounded" and of the compiled call's cost, and
+   whether the sketch's intended statement survives under a reading the sources support.
+2. **What compression needs.** Read `ground-truth/gt-12-compression.tex` (fig:compress,
+   thm:compression and the proof steps where machine/term or description-to-verifier time
+   bounds enter) and say, in a dedicated section of your verdict, whether the statements the
+   proof file actually proves (including its amended verifier-preservation theorem with its
+   named hypotheses) still give what that argument needs from the machine/term bridge. If not,
+   say exactly what is missing. Give this answer whatever your verdict on the claim is.
