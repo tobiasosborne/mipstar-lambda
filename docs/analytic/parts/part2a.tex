@@ -320,7 +320,7 @@ arguments for the implementation and have no row of their own
 \begin{figure}[H]
 \centering
 \input{figs/fig-three-provenances.tex}
-\caption{The named results of Part~II, apart from the two lemmas noted in the text, each belong to exactly one of three columns: transcribed from the paper, derived here and carried at \textsc{sketch} by \texttt{C16}--\texttt{C19}, or executed and ratcheted by a converged verdict.  Keeping the middle column apart from the right one is the honest shape of a document that costs a construction rather than proving its soundness.}
+\caption{The named results of Part~II, apart from the two lemmas noted in the text, each belong to exactly one of three columns: transcribed from the paper, derived here and settled by written, reviewed proofs (\texttt{C16}--\texttt{C21} and \texttt{C23} \textsc{proved}, the clauses \texttt{C22a}--\texttt{e} \textsc{refuted}), or executed and ratcheted by a converged verdict.  Keeping the middle column apart from the right one keeps a proved statement about \(\mathcal L\) from being read as an instance check, and neither as a proof of the paper's soundness theorems.}
 \label{fig:three-provenances}
 \end{figure}
 
@@ -332,28 +332,43 @@ defined here --- and not about the paper.  They are this project's own
 derivations: Theorems~\ref{thm:l-determinism}, \ref{thm:fuel-monotonicity},
 \ref{thm:quote-eval}, \ref{thm:tm-to-l}, \ref{thm:l-to-tm},
 \ref{thm:lambda-preservation}, \ref{thm:kleene-two}, \ref{thm:ycode},
-\ref{thm:fixed-point-equivalence} and \ref{thm:l-succinct-sat}, and
+\ref{thm:fixed-point-equivalence}, \ref{thm:total-diagonal},
+\ref{thm:l-succinct-sat} and \ref{thm:external-fuel}, and
 Lemmas~\ref{lem:specialization}, \ref{lem:smn} and
-\ref{lem:transition-window}, are written proofs which have \emph{not} been
-adversarially verified.  They are recorded as \code{C16}--\code{C19} in
-\code{claims/CLAIMS.md} at \textsc{SKETCH --- not yet adversarially
-verified}: a written derivation, no machine check, no converged verdict.  The
-four rows partition exactly this list --- \code{C16} the semantics and fuel
-results of Section~\ref{sec:resource-lambda}
+\ref{lem:transition-window}.  As of 2026-12-01 each is a written proof that
+has been adversarially reviewed, recorded in \code{claims/CLAIMS.md} at
+\textsc{proved}, and each statement printed here is the \emph{proved} one,
+which in several places is narrower or differently quantified than the
+sketch it replaces.  \code{C16} is the semantics and fuel results of
+Section~\ref{sec:resource-lambda}
 (Theorems~\ref{thm:l-determinism}--\ref{thm:quote-eval},
-Lemma~\ref{lem:specialization}), \code{C17} the costed machine/term bridge of
+Lemma~\ref{lem:specialization}); \code{C17} the costed machine/term bridge of
 Section~\ref{sec:simulation} (Theorems~\ref{thm:tm-to-l}--%
-\ref{thm:lambda-preservation}), \code{C18} the self-reference results of
+\ref{thm:lambda-preservation}); \code{C18} the self-reference results of
 Section~\ref{sec:self-reference} (Lemma~\ref{lem:smn},
-Theorems~\ref{thm:kleene-two}--\ref{thm:fixed-point-equivalence}), and
+Theorems~\ref{thm:kleene-two}--\ref{thm:fixed-point-equivalence});
 \code{C19} the Cook--Levin construction of
 Section~\ref{sec:l-cook-levin} (Lemma~\ref{lem:transition-window},
-Theorem~\ref{thm:l-succinct-sat}); each of the thirteen statements carries
-its row as a chip, \statuschip{C16}{SKETCH} and so on, at the head of its
-text.  The
-constants they name (\(a_0,b_0,c_0,a_U,b_U,C_L,c_Y=3,a_s,b_s,a_K,b_K\)) and
-exponents (\(8\), \(3+\lceil\log_2 72c_0\rceil\)) are fixed by those proofs
-alone.  Results transcribed from the paper are marked instead by a
+Theorem~\ref{thm:l-succinct-sat}).  Three further rows complete them:
+\code{C20} is the complete definition of \(\mathcal L\)
+(Definition~\ref{def:l-complete}) together with its realization on a paper
+machine, which discharges the interface hypotheses under which \code{C17}
+and \code{C19} were first proved; \code{C21} is the corrected, total
+quoted diagonal (Theorem~\ref{thm:total-diagonal}); \code{C23} is the
+external fuel budget that connects \code{C19} to answer reduction
+(Theorem~\ref{thm:external-fuel}).  Five clauses of the sketches are false
+and are recorded as \code{C22a}--\code{C22e} at \textsc{refuted}; each is
+marked in place below with its counterexample.  Every statement carries its
+row as a chip, \statuschip{C16}{PROVED} and so on, at the head of its text,
+with a pointer to its proof file in \code{proofs/}.  The rows of
+\code{C16}--\code{C19} state a uniform theorem (for any completion meeting
+stated conventions, or under stated interfaces) and its hypothesis-free
+instantiation on the completed language; this document prints the
+instantiation.  The constants they name
+(\(a_0,b_0,c_0,a_U,b_U,C_L,A,c_Y=3,c_{\rm fix}=9,a_s,b_s,a_K,b_K\)) and the
+evaluator exponent \(16\) are fixed by those proofs alone; the sketched
+exponent \(8\) is not established.  Results transcribed from the paper are
+marked instead by a
 ground-truth footnote and are \grade{CITED}; the two kinds are never mixed.
 \end{reminder}
 
@@ -413,7 +428,11 @@ as the bounded machine-table operation used in
 Theorem~\ref{thm:tm-to-l}.  A primitive is not an oracle: its reference
 machine runs in at most
 \(c_p(1+\kappa_p+\sum_i|v_i|)^{e_p}\) Turing steps, with \(c_p,e_p\) fixed in
-the language definition.
+the language definition.  This generic contract is not enough to bound the
+evaluator (\code{proofs/C17-machine-term-bridge.md} \(\langle1\rangle2\) gives
+countermodels); the completed language replaces it by the closed registry of
+Table~\ref{tab:l-registry}, whose tariffs and bounded-record realizations are
+fixed (Section~\ref{sec:l-complete}).
 
 The sorting judgment \(\Gamma;H\vdash t:A\) is the ordinary simply typed
 call-by-value judgment for variables, abstraction, application, and
@@ -695,7 +714,11 @@ We write \(\operatorname{run}(t;f)\) for this result.  For closed function
 syntax \(t\) and an argument tuple \(u\),
 \(\operatorname{eval}_{\mathcal L}(t,u;f)\) abbreviates the run of
 \(\operatorname{Apply}(t,\overline u)\), where \(\overline u\) is the literal
-value syntax.  Results do not record unused fuel.
+value syntax.  Results do not record unused fuel.  The rules omitted from
+\eqref{eq:cek-core} --- frame pushes and pops, the guard-only If, the
+lexical self link of Fix, the Eval ledgers and every primitive tariff --- are
+fixed in Definition~\ref{def:l-complete}, and the theorems below are about
+that completed language.
 
 Figure~\ref{fig:trichotomy} records the three and only three leaves of every
 finite-fuel execution.
@@ -709,40 +732,35 @@ finite-fuel execution.
 For the paper, the next theorem buys a unique bounded-evaluation trace for
 each quoted verifier call, which can later be encoded by Cook--Levin.
 \begin{theorem}[Determinism and outcome trichotomy]
-\label{thm:l-determinism}\statuschip{C16}{SKETCH}\enspace%
-Every nonfinal configuration with positive fuel has at most one successor.
-For every closed raw term and finite initial fuel, evaluation terminates in
-exactly one of \(\mathsf{Value}(v)\), \(\mathsf{OutOfFuel}\), or
-\(\mathsf{TypeError}\).
+\label{thm:l-determinism}\statuschip{C16}{PROVED}\enspace%
+For the language of Definition~\ref{def:l-complete}, every state reachable
+from an initial configuration of a closed raw term has at most one successor,
+and for every closed raw term \(t\) and finite fuel \(f\) the run ends in
+exactly one of \(\mathsf{Value}(v)\), \(\mathsf{TypeError}\),
+\(\mathsf{OutOfFuel}\).  In particular \(\operatorname{eval}_{\mathcal
+L}(t,u;f)\) is the run of \(\operatorname{Apply}(t,\overline u)\) for closed
+function syntax \(t\) and a literal tuple \(u\).
 \end{theorem}
 
-\begin{proof}
-The current control item is either a term, a value, or a primitive microstate.
-Constructor tags are disjoint.  For a term tag, the evaluation-context rule
-selects the leftmost child not yet represented by a value; if there is one,
-exactly one continuation frame is pushed.  If all children are values, exactly
-one contraction above applies.  Variable addresses select at most one frame
-and slot.  Primitive reference machines and their contracts are deterministic
-by definition.  The Boolean and arity tests have disjoint success and error
-cases.  The same reasoning applies to the unique top Eval delimiter and to the
-single self-code binding of Fix.  Hence two distinct successors cannot exist.
-
-Every nonfinal transition consumes at least one unit.  Starting from fuel
-\(f\), at most \(f\) transitions or primitive microsteps can occur before a
-value or error is returned; if neither has occurred, the next requested step
-returns out-of-fuel.  The three final tags are disjoint, and determinism makes
-the reached tag unique.
+\begin{proof}[Proof outline]
+A reachable control has either a first demanded nonvalue slot or a ready
+contraction, and a return has one top frame or one final receiver; the
+dispatch priority of Definition~\ref{def:l-complete} and the disjoint error
+rules select one successor.  Every nonterminal action requests at least one
+unit, so a finite budget gives exactly one terminal tag.  Full proof:
+\code{proofs/C16-l-semantics.md} (clause 1), with the completion of
+\code{proofs/C20-L-specification.md} \S6.
 \end{proof}
 
 For the paper, the next theorem buys safe enlargement of a proved timeout:
 extra fuel cannot change a completed verifier answer.
 \begin{theorem}[Fuel monotonicity]
-\label{thm:fuel-monotonicity}\statuschip{C16}{SKETCH}\enspace%
-If \(\operatorname{run}(t;f)=R\) with
-\(R\neq\mathsf{OutOfFuel}\), then
-\(\operatorname{run}(t;f+g)=R\) for every \(g\geq0\).  More precisely, if the
-first run uses \(c\leq f\) units, the second uses the same \(c\) transitions
-and leaves \(g+(f-c)\) units.
+\label{thm:fuel-monotonicity}\statuschip{C16}{PROVED}\enspace%
+For every \(g\geq0\): if \(\operatorname{run}(t;f)\) returns a value or a type
+error with total charge \(c\leq f\) (the sum of the paid charges, which equals
+the number of transitions only under unit expansion), then
+\(\operatorname{run}(t;f+g)\) returns the identical result with the same
+charge sequence and total \(c\), leaving ambient fuel \(f-c+g\).
 \end{theorem}
 
 Figure~\ref{fig:fuel-monotonicity} plots the invariant fuel gap along the
@@ -754,8 +772,8 @@ common deterministic trajectory.
 \label{fig:fuel-monotonicity}
 \end{figure}
 
-\begin{proof}
-Induct on the \(c\) transitions of the terminating run.  At step \(i\), the
+\begin{proof}[Proof outline; full proof \code{proofs/C16-l-semantics.md}, clause 2]
+Induct on the paid charges of the terminating run.  At step \(i\), the
 larger-fuel run has exactly \(g\) more ambient fuel and, inside each Eval
 delimiter, exactly the same inner budget as the smaller run.  The smaller run
 can pay the uniquely determined charge \(k_i\), so the larger run can pay it
@@ -781,8 +799,9 @@ Quote is a syntax pointer.  Define
 \]
 The quoted evaluator \(\Eval_{\mathcal L}(d,u;F)\) checks and decodes \(d\),
 installs the argument tuple, and then runs the CEK machine.  By definition the
-front-end scan uses exactly \(h(d,u)\) fuel; malformed code returns
-\(\mathsf{TypeError}\) during that scan.  The constant \(3\) is not a spare
+front-end scan uses exactly \(h(d,u)\) fuel, prepaid: with \(f<h\) the call
+times out, and malformed code or input returns \(\mathsf{TypeError}\) after
+\(h\) has been paid (Definition~\ref{def:l-complete}).  The constant \(3\) is not a spare
 allowance: it pays for installing the Eval delimiter, removing it, and the one
 tag check that decides whether \(d\) is well-formed code.  It therefore
 \emph{absorbs} the two delimiter units charged above, and the two accounts do
@@ -800,43 +819,50 @@ at the first identical CEK configuration.
 For the paper, the next theorem buys the right to replace execution of a term
 by execution of its transmitted description while charging for decoding.
 \begin{theorem}[Quote/Eval equation with explicit overhead]
-\label{thm:quote-eval}\statuschip{C16}{SKETCH}\enspace%
-Let \(t\) be a closed function term, let \(d=\operatorname{ser}(t)\), and let
-\(u\) have the required argument sorts.  For every \(f\geq0\),
+\label{thm:quote-eval}\statuschip{C16}{PROVED}\enspace%
+Let \(t\) be a closed function term, let \(u\) be a tuple with a canonical
+external encoding (the rail code of Definition~\ref{def:l-complete} for bit
+strings), let \(d=\operatorname{ser}(t)\) be transmitted as bits, and let
+\(h(d,u)=3+|d|+|\operatorname{enc}(u)|\) be the prepaid front-end tariff.
+For every \(f\geq0\) the \emph{external} call and the direct run have the
+same outcome, timeouts included:
 \[
- \Eval_{\mathcal L}(\Quote(t),u;f+h(d,u))
+ \Eval_{\mathcal L}(d,u;f+h(d,u))
    =\operatorname{eval}_{\mathcal L}(t,u;f).
 \tag{8.3}\label{eq:quote-eval}
 \]
-Here the left side takes the canonical bytes denoted by \(\Quote(t)\).  If the
-right side uses \(c\leq f\) units and returns a value or type error, the left
-side uses exactly \(h(d,u)+c\).  If it requests a \((f+1)\)-st unit, both sides
-return out-of-fuel after their respective budgets are exhausted.
+On a value or type error of direct charge \(c\) the external charge is
+exactly \(h(d,u)+c\).  A timeout need not exhaust the ambient budget (inner
+budgets are nested).  The internal term
+\(\Eval(\Quote(t),\overline u,\cdot)\) is a different experiment and is not
+covered by \eqref{eq:quote-eval}.
 \end{theorem}
 
-\begin{proof}
-The prefix decoder is inverse to serialization by
-Definition~\ref{def:l-serialization}; hence after its fixed scan the left
-machine holds the same syntax tree \(t\), literal arguments, empty lexical
-environment, and application continuation as the right machine.  The left
-counter is then exactly \(f\).  From this point the two configurations are
-identical.  Theorem~\ref{thm:l-determinism} gives identical successors until a
-final outcome.  The front-end accounts for the stated additional
-\(h(d,u)\) units and no other rule differs.
+\begin{proof}[Proof outline]
+The prefix decoder inverts serialization; after the prepaid scan the external
+machine holds the configuration from which the direct literal experiment
+starts, with exactly \(f\) units left, and determinism
+(Theorem~\ref{thm:l-determinism}) gives identical continuations.  Full proof:
+\code{proofs/C16-l-semantics.md}, clause 3.
 \end{proof}
 
 \begin{lemma}[Capture-free specialization and its size]
-\label{lem:specialization}\statuschip{C16}{SKETCH}\enspace%
-Let \(P\) be well-scoped partial syntax satisfying the affine-hole discipline,
-and let \(\sigma\) map every hole of \(P\) to closed, sort-correct syntax.
-There is a unique term \(\Specialize(P,\sigma)\), it has no holes, it preserves
-the sort of \(P\), and
+\label{lem:specialization}\statuschip{C16}{PROVED}\enspace%
+Let \(P\) be a finite well-scoped template with \(\Gamma;H\vdash P:A\) under
+the affine-hole discipline (free hole names; a Fix discharges its own
+\(\mathsf{self\_code}\) site), and let \(\sigma\) have domain exactly \(H\),
+mapping each \(h\) to closed syntax of sort \(A_h\).  The simultaneous
+replacement \(P[\sigma]=\Specialize(P,\sigma)\) is unique and capture-free,
+has no free holes, has sort \(A\) in \(\Gamma\), and
 \[
  |\Specialize(P,\sigma)|
+ =|P|-\sum_h|\operatorname{Hole}(h,A_h)|+\sum_h|\sigma(h)|
  \leq |P|+\sum_{h\in\operatorname{dom}\sigma}|\sigma(h)|.
 \tag{8.4}\label{eq:specialize-size}
 \]
-The construction takes at most \(1+|P|+\sum_h|\sigma(h)|\) CEK microsteps.
+With repeated hole names both sums run over sites.  The fuel charge of a
+runtime Specialize is the defined tariff \(1+|P|+\sum_h|\sigma(h)|\); it is
+not claimed as a running-time bound for a concrete specializer.
 \end{lemma}
 
 Figure~\ref{fig:specialize} depicts the unique prefix-order splice at an affine
@@ -848,7 +874,7 @@ hole and the exact one-hole size identity.
 \label{fig:specialize}
 \end{figure}
 
-\begin{proof}
+\begin{proof}[Proof outline; full proof \code{proofs/C16-l-semantics.md}, clause 4]
 Traverse \(P\) in prefix order.  Copy every nonhole tag and payload unchanged.
 At \(\operatorname{Hole}(h,A)\), check the unique table entry, check its sort,
 and emit \(\sigma(h)\).  The inserted term is closed, so its de Bruijn indices
@@ -865,11 +891,209 @@ occurrence of \(h\) deletes a nonempty encoded Hole node and inserts exactly
  |\Specialize(P,\sigma)|
  =|P|-\sum_h|\operatorname{Hole}(h,A_h)|+\sum_h|\sigma(h)|,
 \]
-which implies \eqref{eq:specialize-size}.  One scan step per input or emitted
-bit, plus the initial check, gives the time bound.  Without the affine-hole
-discipline the correct last term would sum once per hole occurrence; this is
-why the discipline is part of the formal system.
+which is \eqref{eq:specialize-size}.  Without the affine-hole discipline the
+sums run once per hole occurrence, and under a literal \emph{global}
+hole-name reading the output's membership in the template class needs the
+multiplicity condition of the proof's \(\langle1\rangle4.4\).
 \end{proof}
+
+\subsection{The completed definition of \texorpdfstring{\(\mathcal L\)}{L}}
+\label{sec:l-complete}
+
+Sections~\ref{sec:resource-lambda}.1--\ref{sec:resource-lambda}.4 leave
+operational choices open: the rule list of \eqref{eq:cek-core} omits
+evaluation and administrative rules, the primitive registry is described by a
+generic polynomial contract, and the external encoding of results, the
+literal-code loader and the entry of a verifier are not fixed.  The first
+proofs of \code{C16}--\code{C19} therefore carried these choices as
+conventions (\code{C16} A--B, \code{C18} Amendments A--B) and as interface
+hypotheses (\code{C17}'s M, R, H, V; \code{C19}'s P).  The definition below,
+transcribed from \code{proofs/C20-L-specification.md}, fixes one complete
+language.  It is the language of every theorem of
+Sections~\ref{sec:resource-lambda}--\ref{sec:l-cook-levin}; where it is more
+specific than, or differs from, the text above, it supersedes that text.
+
+\begin{definition}[The completed language \(\mathcal L\)]
+\label{def:l-complete}\statuschip{C20}{PROVED}\enspace%
+\begin{enumerate}
+\item \emph{Constructors and sorts.}  The ten constructors of
+\eqref{eq:l-grammar}, in the order BoundVar, Hole, Lambda, Apply, Fix, If,
+Prim, Quote, Eval, Specialize, have the four-bit tags \(0,\ldots,9\); tags
+\(10,11\) are the fuel nodes \(\operatorname{FuelLiteral}(m)\) and
+\(\operatorname{FuelBound}(t_n,t_\lambda)\), allowed only as the last child of
+an Eval; tags \(12,13\) are the derived \emph{bad} Quote and Fix tags; tags
+\(14,15\) are malformed.  The sorts are the atoms \(\mathsf{Bit}\),
+\(\mathsf{Nat}\), \(\mathsf{Bytes}\) (arbitrary bit strings),
+\(\mathsf{MachineDesc}\), \(\mathsf{Symbol}=\{0,1,\sqcup\}\),
+\(\mathsf{Motion}=\{\mathrm{left},\mathrm{stay},\mathrm{right}\}\),
+\(\mathsf{State}\) (unary row-block number) and the opaque ground sort
+\(\mathsf{PairCode}\), and the constructors \(\mathsf{List}(A)\),
+\(\mathsf{Product}(A_1,\ldots,A_r)\) (the \(\mathsf{Tuple}\) above),
+\(\mathsf{Arrow}(A_1,\ldots,A_r;B)\) and \(\mathsf{Quoted}(A)\).
+\(\mathsf{Decider}\) abbreviates
+\(\mathsf{Arrow}(\mathsf{Nat},\mathsf{Bytes},\mathsf{Bytes},\mathsf{Bytes},\mathsf{Bytes};\mathsf{Bit})\);
+\(\mathsf{Sampler}\) is the six-tape signature with \(\mathsf{Nat}\) index,
+five \(\mathsf{Bytes}\) fields and \(\mathsf{Bytes}\) output.
+\item \emph{Annotations and sorting.}  Source is Church-style: every node
+except Fix and the fuel nodes declares its result sort, a Lambda declares its
+full arrow, a Fix derives its sort from its child, and fuel nodes declare
+\(\mathsf{Nat}\).  Local typing is equality of finite sort trees.  A Fix starts
+an empty variable context; its child of sort \(A\) must have exactly one free
+occurrence of \(\mathsf{self\_code}:\mathsf{Quoted}(A)\), and that site must be
+\emph{executable} (not inside a sealed Quote, an independently bound Fix, or a
+static table entry).  A Quote's child is closed and sorted.  Eval requires
+\(\mathsf{Quoted}(\mathsf{Arrow}(\ldots;B))\), operands of the domain sorts and
+a fuel expression in the current variable context, and has result \(B\).
+Specialize preserves the code sort and requires exact coverage of the free
+named sites.  Raw ill-sorted syntax is admitted; its errors are charged where
+the evaluator inspects them.
+\item \emph{Codec.}  \(I(m)\) is the prefix integer \(\nu(m)\) of
+Definition~\ref{def:l-serialization}; a bit field is \(W(w)=I(|w|)\,w\); names
+are \(W\) of ASCII octets.  A sort field is \(I(\text{number of nodes})\)
+followed by \(W(\text{simple key})\) for every node of the sort tree in
+postorder.  A node is written as its tag, its declared result field, one
+derived local-format bit (all nodes except Fix and the fuel nodes), for
+Apply, Eval and Prim one derived ready-signature bit, its local fields,
+\(I(\text{child count})\), and its children.  The diagnostic bits and the
+good/bad tags are computed from the tree, never chosen.  A Fix header is
+\(4+|I(1)|=9\) bits, so \(c_{\rm fix}=9\).  All description lengths are in
+bits.
+\item \emph{Values and entries.}  A value carries its declared sort and
+representation (bit or finite tag, binary digits, unary state, list, tuple,
+machine table, closed code root, code pair, closure with its lexical link, or
+good Fix root); no operation observes an address or a closure's syntax.  The
+\emph{direct literal experiment} is the run of
+\(\operatorname{Apply}(t,\overline u)\) from empty heap, environment and
+continuation; a call on \emph{ready} values starts at the same Apply with the
+value slots already filled.  The \emph{packed external call}
+\(\Eval_{\mathcal L}(d,\operatorname{enc}(u);f)\) prepays
+\(h(d,u)=3+|d|+|\operatorname{enc}(u)|\): if \(f<h\) it times out; if \(d\) or
+the tuple is malformed it returns \(\mathsf{TypeError}\) after paying \(h\);
+otherwise it runs the direct literal experiment with \(f-h\).  Each component
+is rail-encoded (\(0\mapsto01\), \(1\mapsto10\), terminator \(00\)), so a
+string \(s\) costs \(2|s|+2\) bits.  The observed output tape is \(00\) for
+\(\mathsf{OutOfFuel}\), \(01\) for \(\mathsf{TypeError}\), and \(10\) followed
+by \(00\), \(01\) or \(10\) and the payload for a \(\mathsf{Bit}\),
+\(\mathsf{Bytes}\) or \(\mathsf{Nat}\) value; every other value is observed as
+\(11\) with no payload.  The \emph{direct verifier entry} starts at Apply on
+the five or six separately supplied tagged inputs, with no \(h\) and no length
+scan; its boundary costs one unit for a decider's bit check and one unit per
+emitted bit plus one for a sampler's \(\mathsf{Bytes}\) result.
+\item \emph{CEK rules (completing \eqref{eq:cek-core}).}  Forcing the first
+demanded nonvalue slot pushes one frame (charge \(1\)); returning a value pops
+that frame and fills the slot (\(1\)); a completed return with no frame in
+the current call costs \(1\).  BoundVar costs \(1\), as does an error on an
+absent or ill-sorted slot.  A Hole at a bound self site reads the lexical self
+link for \(1\); any other Hole errors for \(1\).  Lambda builds a closure for
+\(1\).  Apply demands head and arguments left to right, checks them (failure
+\(1\)), and on a closure performs beta for \(1\); on a good matching
+\(\operatorname{Fix}(P)\) it pays \(c_Y=3\), binds the lexical self link to
+\(\operatorname{Code}(\operatorname{Fix}P)\), and resumes the ordinary Apply of
+\(P\) to the same ready values.  If is \emph{guard-only}: it demands its guard,
+on a bit pays \(1\) and enters the chosen branch, and never forces the other.
+Prim evaluates its operands in order, errors for \(1\) on a signature
+mismatch, and otherwise charges the tariff of the registry below.  A good
+Quote returns its code pointer for \(1\), a bad one errors for \(1\).
+Specialize forces only its code operand and on \(\operatorname{Code}(P)\) pays
+\(1+|P|+\sum|\rho(h)|\); since every reachable code is closed, the empty
+table returns \(P\) and a nonempty one fails coverage.  Eval demands code,
+arguments and fuel expression, checks them (failure \(1\)), pays \(2\) and
+installs a fresh inner ledger; inner work, including its completed return,
+debits the ambient and every installed ledger; removal is prepaid; a failed
+check, an unaffordable unit or an inner \(\mathsf{TypeError}\) aborts the
+whole computation.  Every charge \(k\) is paid as \(k\) consecutive unit
+requests, and the first unaffordable unit ends the run in
+\(\mathsf{OutOfFuel}\).
+\item \emph{Registry.}  The primitive families are exactly those of
+Table~\ref{tab:l-registry}; no other primitive, and no host callback, is part
+of \(\mathcal L\).
+\item \emph{Paper machines and the literal loader.}  A paper machine
+description (the \(\mathsf{MachineDesc}\) payload) is a table of state
+blocks with one explicitly spelled row per scanned \((k+2)\)-tuple, two write
+symbols, \(k+2\) motions and a destination relative to the current block;
+heads start at \(0\) and a left move there stays; a missing row or malformed
+table gives a fixed rejecting action.  This fixes the encoding that
+\code{gt-03-prelim.tex}:37--85 leaves open.  For a fixed verifier arity the
+\emph{literal-code driver} hardwires \(d\) as a chain of finite-control states
+that writes the sentinel \(11\), the bits of \(d\) as \(00\)/\(01\) and the
+terminator \(10\) on the blank work tape and then enters a fixed
+interpreter; it never packs a verifier's actual arguments.
+\end{enumerate}
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{P{0.27\textwidth}X}
+\toprule
+Family & Result and charge (\(S\) = one per input bit and terminator plus one
+entry unit; \(L=1+\) total input bit length; the \emph{long tariff} is
+\(S+L^6\)) \\
+\midrule
+literals of \(\mathsf{Bit}\), \(\mathsf{Nat}\), \(\mathsf{Bytes}\), \(\mathsf{MachineDesc}\),
+\(\mathsf{Symbol}\), \(\mathsf{Motion}\) & nullary, \(1\) \\
+\(\mathsf{not}\), \(\mathsf{and}\), \(\mathsf{or}\) & Boolean, \(1\) \\
+\(\mathsf{eq}\), \(\mathsf{lt}\), \(\mathsf{add}\), \(\mathsf{sub}\),
+\(\mathsf{length}\), \(\mathsf{bit}\), \(\mathsf{cat}\) & \(\mathsf{eq}\) on
+finite tags \(1\); otherwise the long tariff (\(\mathsf{sub}\) truncates at
+\(0\); \(\mathsf{bit}\) is \(0\) past the end) \\
+\(\mathsf{nil}\), \(\mathsf{cons}\), \(\mathsf{empty}\), \(\mathsf{head}\), \(\mathsf{tail}\) &
+homogeneous lists, \(1\); \(\mathsf{head}/\mathsf{tail}\) of nil errors for
+\(1\) \\
+\(\mathsf{tuple}\), \(\mathsf{proj}_j\) & \(1+r\) for \(r\) fields;
+\(j+2\) for zero-based field \(j\) \\
+\(\mathsf{zipLeft}\), \(\mathsf{zipRight}\), \(\mathsf{zipStay}\) & write and move on a
+tape zipper with lazy unread suffix, \(4\) \\
+\(\mathsf{strEmpty}\), \(\mathsf{strFirst}\), \(\mathsf{strRest}\), \(\mathsf{strCons}\),
+\(\mathsf{natDigits}\) & one current bit, \(1\), also on lazy input tapes \\
+\(\mathsf{initial}\); \(\mathsf{halted}\), \(\mathsf{TMDelta}\) & \(1\);
+exactly \(1+s\), \(s\) the machine's bit length; \(\mathsf{TMDelta}\) returns
+next state, writes and motions, with the rejecting action on a missing row \\
+\(\mathsf{halts\_within}(M,n)\) & does \(M\) halt on blank input within \(n\)
+transitions (false on a malformed table); \(S+(1+j)L^6\) for \(j\) simulated
+steps \\
+\(\mathsf{quoted\_pair}\), \(\mathsf{fst\_code}\), \(\mathsf{snd\_code}\)
+(\(\mathsf{ans}=\mathsf{snd\_code}\)) & ground \(\mathsf{PairCode}\) at the long
+tariff on both codes; projections \(1\) \\
+\(\mathsf{code\_bits}\), \(\mathsf{read\_code}\) & canonical bits of a code;
+parse, check and admit a \(\mathsf{Bytes}\) string as a singleton list of code
+(nil on failure); long tariff \\
+\(\mathsf{FuelBound}(n,\lambda)\) (auxiliary) & the exact natural
+\(n^\lambda\); with \(B=2^q\), \(q\) the number of digits of \(\lambda\):
+\(S+(2B-1)+(LB)^6\) \\
+\bottomrule
+\end{tabularx}
+\captionof{table}{The closed primitive registry of \(\mathcal L\) and its
+tariffs (\code{proofs/C20-L-specification.md} \S4).  The re-tariffed
+\(\mathsf{halts\_within}\) and \(\mathsf{FuelBound}\) replace the sketch's
+\(1+\text{steps}\) and unit-cost readings.}
+\label{tab:l-registry}
+\end{center}
+
+\paragraph{What is proved about it.}  \code{proofs/C20-L-specification.md}
+\S6 shows that the definition selects a unique syntax, tariff and outcome
+under each entry, and \code{proofs/C20-L-realization.md} proves that a fixed
+three-input paper machine realizes the evaluator within \(C N^{16}\), that
+the literal-code driver is linear in \(|d|\), and that every primitive,
+runtime Specialize and \(\mathsf{read\_code}\) runs in at most \(r\)
+bounded-record instructions per charged unit
+(Theorem~\ref{thm:l-to-tm}).  Hence \code{C17}'s interfaces M, R, H and the
+language part of V, and \code{C19}'s hypothesis P with \(e=16\), hold as
+proved facts; \code{C16}'s conventions and \code{C18}'s amendments hold by
+definition.  Verifier totality, size and schedule remain premises of the
+verifier theorems.  Not given: an external encoding of closures or code
+values, and any numeric equality between the paper clock and the fuel clock.
+
+\paragraph{Departures from the Julia implementation.}  The Julia
+instantiation (\code{src/ir/programs.jl}) is a different language, and
+\code{C20} changes none of its behaviour (\code{verdicts/proof-C20-r1.md}
+\S5).  It uses fixed-width byte syntax, folded context navigation, host
+substitution and eager Fix unfolding, unit arithmetic and string tariffs,
+\(\mathsf{halts\_within}\) at \(1+\text{steps}\) with a \(\mathsf{TypeError}\)
+on malformed input, the full \(h\) at every internal Eval, a nullary Eval
+without Apply, an evaluated runtime Specialize table, and it lacks the
+list, zipper, \(\mathsf{TMDelta}\) and \(\mathsf{read\_code}\) families; in
+particular the interpreter term of Section~\ref{sec:simulation} cannot be
+written in Julia's \(\mathcal L\).
 
 \section{Simulation theorems: the machine--term bridge}
 \label{sec:simulation}
@@ -898,7 +1122,7 @@ bounded table scan the next paragraph charges for.
 \begin{figure}[H]
 \centering
 \input{figs/fig-C-tmdelta-scan.tex}
-\caption{The \(\mathsf{TMDelta}\) primitive validates and scans the bytes of \(m\) until the current state-symbol tuple selects one row, then returns the next state, write symbols, and motions.  Keeping the table as data explains both the single-copy description size and charge \(8(|m|+k+2)\).}
+\caption{The \(\mathsf{TMDelta}\) primitive validates and scans the bytes of \(m\) until the current state-symbol tuple selects one row, then returns the next state, write symbols, and motions.  Keeping the table as data explains both the single-copy description size and the charge bound \(8(|m|+k+2)\); the completed registry charges exactly \(1+|m|\) (Table~\ref{tab:l-registry}).}
 \label{fig:C-tmdelta-scan}
 \end{figure}
 
@@ -907,8 +1131,10 @@ For a machine description \(m\), the primitive
 and returns the next state, written symbols, and head motions.  Its declared
 charge is
 \[
- \kappa_{\mathsf{TMDelta}}\leq 8(|m|+k+2).
+ \kappa_{\mathsf{TMDelta}}\leq 8(|m|+k+2);
 \]
+the completed registry charges exactly \(1+|m|\) (Table~\ref{tab:l-registry}),
+which satisfies this bound.
 The primitive validates \(m\); malformed descriptions use a fixed rejecting
 transition.  Its implementation is an ordinary finite table scan.  Thus the
 description of the table remains data of length \(|m|\), rather than being
@@ -929,7 +1155,10 @@ output prefix.  Define
 \tag{9.1}\label{eq:tm-interpreter-term}
 \]
 Here \(\mathsf{self}\) is the closure obtained from the Fix self-code link;
-equivalently it is \(\Eval\) of that link with the next configuration.  All
+equivalently it is \(\Eval\) of that link with the next configuration.  The
+proved construction (\code{proofs/C17-machine-term-bridge.md}) uses this
+second, thunked form: a recursive \(\Eval\) on the self code, with the
+branches of the guard-only If delayed.  All
 other displayed operations are fixed primitives with the stated list
 representation.
 
@@ -938,55 +1167,47 @@ of \(\mathsf{loop}_m\), including the charged table lookup.
 \begin{figure}[t]
 \centering
 \input{figs/fig-loop-term.tex}
-\caption{The tree for \(\mathsf{loop}_m\) tests the current configuration, emits its output on halt, and otherwise feeds \(\mathsf{move}(C,\mathsf{TMDelta}(m,\mathsf{view}(C)))\) through the self link.  The amber table node isolates the only \(m\)-dependent per-iteration charge, bounded by \(8(|m|+k+2)\).}
+\caption{The tree for \(\mathsf{loop}_m\) tests the current configuration, emits its output on halt, and otherwise feeds \(\mathsf{move}(C,\mathsf{TMDelta}(m,\mathsf{view}(C)))\) through the self link.  The amber table node isolates the only \(m\)-dependent per-iteration charge, bounded by \(8(|m|+k+2)\) (exactly \(1+|m|\) in the completed registry); the proved construction calls the self code through a thunked \(\Eval\).}
 \label{fig:loop-term}
 \end{figure}
 
 For the paper, the next theorem buys a lambda description for every original
 sampler or decider without changing its answers or hiding a size blow-up.
 \begin{theorem}[TM to \(\mathcal L\), with resources]
-\label{thm:tm-to-l}\statuschip{C17}{SKETCH}\enspace%
-There are universal constants \(a_0,b_0,c_0\geq1\) such that for every
-\(k\)-input machine \(M\), \eqref{eq:tm-interpreter-term} is a closed term and
-\[
- |\langle\!\langle M\rangle\!\rangle|\leq a_0|M|+b_0.
-\]
-If \(M(x_1,\ldots,x_k)\) halts within \(T\geq1\) transitions, then
+\label{thm:tm-to-l}\statuschip{C17}{PROVED}\enspace%
+Measure fuel in the CEK units of Definition~\ref{def:l-complete}; write
+\(s=|\overline M|\) and \(X=\sum_i|x_i|\).  There are fixed integers
+\(a_0,b_0,c_0\geq1\), independent also of the arity \(k\), and an effective
+map \(M\mapsto t_M\) such that for every valid \(k\)-input paper machine
+\(M\), every input tuple \(x\) and every \(T\geq1\) bounding its halting time,
+\(t_M\) is closed, \(|t_M|\leq a_0s+b_0\), and the \emph{external} packed call
 \[
  \Eval_{\mathcal L}\!\left(
-   \Quote(\langle\!\langle M\rangle\!\rangle),
+   \operatorname{ser}(t_M),
    \langle x_1,\ldots,x_k\rangle;
-   c_M T(T+|x|)\right)=M(x_1,\ldots,x_k),
+   c_0(s+k+1)\,T(T+X)\right)=M(x_1,\ldots,x_k),
 \tag{9.2}\label{eq:tm-to-l-bound}
 \]
-where \(|x|=\sum_i|x_i|\) and one may take
-\(c_M=c_0(|M|+k+1)\).  The tuple on the left is the same dual-rail encoding as
-in Definition~\ref{def:paper-tm}.  In particular, a decider receives exactly
-\[
- \langle\operatorname{bin}(n),x,y,a,b\rangle_{\mathcal L},
- \qquad
- \operatorname{enc}_{\mathcal L}\bigl(\langle\operatorname{bin}(n),x,y,a,b
-   \rangle_{\mathcal L}\bigr)
- =\operatorname{enc}_5(\operatorname{bin}(n),x,y,a,b),
-\]
-and the five components initialize five separate input zippers.
+the all-blank output convention included.  On a divergent input no finite
+fuel gives a value.  A decider receives exactly
+\(\operatorname{enc}_5(\operatorname{bin}(n),x,y,a,b)\), whose five
+components initialize five separate input zippers.  The interface M under
+which this was first proved (fixed-charge list, zipper and bit operations,
+one literal machine table, \(\mathsf{TMDelta}\) charge at most
+\(8(s+k+2)\), thunked or guard-only If) holds for the completed language
+(\code{C20}).
 \end{theorem}
 
-\begin{proof}
-The term contains one copy of \(\overline M\), the fixed interpreter body, and
-self-delimiting constructor overhead.  Each input bit in \(\overline M\)
-contributes a fixed number of serialized bits, so constants \(a_0,b_0\)
-independent of \(M\) give the size bound.
-
-Initialization scans the dual-rail input once.  For valid input it consumes at
-most \(c_0(|x|+k+1)\) units and produces exactly the paper's initial tapes.
-Assume inductively that the functional configuration before loop iteration
-\(i\) represents the machine configuration after \(i\) transitions.  The
-views return the same scanned symbols.  The table primitive selects the unique
-transition of \(M\), and each zipper update writes the selected symbol and
-moves in the selected direction.  Therefore the next functional configuration
-represents the machine configuration after \(i+1\) transitions.  This proves
-the simulation invariant for \(0\leq i\leq T\).
+\begin{proof}[Proof outline]
+The term \(t_M\) is a fixed interpreter around one literal copy of
+\(\overline M\), so its size is linear.  Initialization scans the rail
+input; each iteration of \(\mathsf{loop}_m\) costs \(O(s+k+1)\) units
+(unfolding, the table primitive, tuple operations and \(k+2\) zipper updates),
+no zipper exceeds \(X+T\) explicit cells, and the invariant that iteration
+\(i\) represents the machine after \(i\) transitions gives the output.  Adding
+the prepaid tariff \(h\) (Theorem~\ref{thm:quote-eval}) yields the quadratic
+budget.  Full proof: \code{proofs/C17-machine-term-bridge.md}, clause 1.
+\end{proof}
 
 The commuting rung in Figure~\ref{fig:simulation-ladder} draws one concrete
 write-and-move step on both representations.
@@ -996,24 +1217,6 @@ write-and-move step on both representations.
 \caption{A Turing tape that scans \(1\) and writes \(0\) while moving right matches the zipper update from \(([0],1,[\sqcup])\) to \(([0,0],\sqcup,[])\).  This commuting rung is the induction step behind semantic preservation and the \(c_0(|M|+k+1)\) iteration charge.}
 \label{fig:simulation-ladder}
 \end{figure}
-
-One loop iteration, including the fixed-point unfolding, table scan, tuple
-operations, and \(k+2\) zipper updates, uses at most
-\(c_0(|M|+k+1)\) units.  No visited zipper has more than \(|x|+T\) explicit
-cells.  The final output scan therefore uses at most
-\(c_0(|x|+T+1)\) units.  Adding initialization, \(T\) iterations, output, and
-the quote/decode overhead from Theorem~\ref{thm:quote-eval} gives at most
-\[
- c_0(|M|+k+1)\bigl(|x|+1+T\bigr)+
- c_0(|M|+k+1)T.
-\]
-For \(T\geq1\), both \(|x|+T+1\) and \(T\) are at most
-\(2T(T+|x|)\).  Increasing the universal choice of \(c_0\) by a factor four
-makes this no greater than the fuel in \eqref{eq:tm-to-l-bound}.  The invariant
-and the definition of \(\mathsf{out}\) then give the same output string.  The
-explicit quadratic form is deliberately conservative; the zipper simulation
-itself is linear in \(T\) apart from the hardwired table scan.
-\end{proof}
 
 \subsection{From \texorpdfstring{\(\mathcal L\)}{L} to the paper's machines}
 
@@ -1030,83 +1233,69 @@ tape.
 \end{figure}
 
 \begin{theorem}[A universal evaluator for \(\mathcal L\)]
-\label{thm:l-to-tm}\statuschip{C17}{SKETCH}\enspace%
-There is a fixed three-input Turing machine \(U_{\mathcal L}\), of description
-length \(b_U=O(1)\), and a universal constant \(C_L\geq1\), such that on input
-\((d,u,f)\) it returns the same value, out-of-fuel, or type-error result as
-\(\Eval_{\mathcal L}(d,u;f)\), and
+\label{thm:l-to-tm}\statuschip{C17}{PROVED}\,\statuschip{C20}{PROVED}\enspace%
+There are a fixed three-input paper machine \(U_{\mathcal L}\) of constant
+length and fixed integers \(r,C_L,h_1,h_2,h_3\), independent of every machine,
+term, input, budget, index, arity and verifier bound, such that:
+\begin{enumerate}
+\item on every canonical admitted \(d\), matching packed ground \(u\) and
+binary \(f\), \(U_{\mathcal L}\) returns the tagged outcome of
+\(\Eval_{\mathcal L}(d,u;f)\) (a \(\mathsf{Bit}\), \(\mathsf{Bytes}\) or
+\(\mathsf{Nat}\) value, \(\mathsf{OutOfFuel}\) or \(\mathsf{TypeError}\)) in
 \[
  \Time_{U_{\mathcal L}}(d,u,f)
- \leq C_L\bigl(|d|+|u|+f+1\bigr)^8.
+ \leq C_L\bigl(|d|+|\operatorname{enc}(u)|+f+1\bigr)^{16};
 \tag{9.3}\label{eq:l-to-tm-bound}
 \]
-Given closed \(t\), hardwiring \(d=\operatorname{ser}(t)\) produces a machine
-\((U_{\mathcal L})_t\) with
+\item for each fixed verifier arity, the literal-code driver of
+Definition~\ref{def:l-complete} for \(d=\operatorname{ser}(t)\) has length at
+most \(h_1|d|+h_2\) (so \(a_U|t|+b_U\)), loads in at most \(h_3(1+|d|)\)
+transitions, and runs a direct trial at private budget \(f\), with the
+arguments on separate lazily read tapes, within \(C_L(|t|+f+1)^{16}\),
+independently of unread input;
+\item every primitive, runtime Specialize and \(\mathsf{read\_code}\),
+including failed and interrupted invocations, runs in at most \(r\)
+bounded-record instructions per charged unit, with adjacent-only input
+access and explicit acyclic outputs.
+\end{enumerate}
+Consequently a total decider term with \emph{direct} fuel schedule \(f_D(n)\)
+is a decider in the paper's sense and
 \[
- |(U_{\mathcal L})_t|\leq a_U|t|+b_U.
-\]
-On the paper's separate input tapes it may represent each argument by a lazy
-head-and-position handle.  Consequently, a run with fuel \(f\) accesses at
-most \(f\) symbols of those tapes and has the refined bound
-\(C_L(|t|+f+1)^8\), independent of unread suffixes.  Hence a total decider term
-with fuel schedule \(f_D(n)\) is a decider in the paper's sense and
-\[
- \Time_D(n)\leq C_L(|t|+f_D(n)+1)^8.
+ \Time_D(n)\leq C_L(|t|+f_D(n)+1)^{16}.
 \tag{9.4}\label{eq:decider-term-time}
 \]
+The sketched exponent \(8\), and the exponent \(2\max\{4,1+\max_pe_p\}\)
+derived from the generic primitive contract of
+Section~\ref{sec:resource-lambda}, are not established (countermodels in
+\code{proofs/C17-machine-term-bridge.md} \(\langle1\rangle2\)).  No external
+encoding of closures or code values is given, and no numeric equality between
+the paper clock and the fuel clock is claimed.
 \end{theorem}
 
-\begin{proof}
-The machine first checks the prefix serialization and writes node records on a
-work-tape heap.  It stores a node address, environment-frame addresses,
-continuation records, and binary fuel counters.  During at most \(f\)
-microsteps the heap acquires at most a fixed number of records per step, so its
-length is at most \(c(|d|+|u|+f+1)\) for a universal \(c\).  Write
-\(N=|d|+|u|+f+1\).  A conservative \emph{multitape} implementation finds a
-record by a full scan of the heap track, compares binary addresses cell by
-cell, and returns to the simulated head, all in at most \((cN)^2\) steps.
+\begin{proof}[Proof outline]
+\(U_{\mathcal L}\) parses the admitted description into linked records on
+its work tape, interns sort keys in a trie so that every sort comparison is
+one address comparison, and runs the CEK of Definition~\ref{def:l-complete}
+with binary ledgers.  Clause 3 bounds every primitive by \(r\) record
+instructions per charged unit (the long tariff \(S+L^6\) pays for the
+polynomial algorithms, and the re-tariffed \(\mathsf{halts\_within}\) and
+\(\mathsf{FuelBound}\) pay for their simulation and exponentiation); the CEK
+bookkeeping, including arbitrary lexical depth, and the record machine on a
+multitape and then a one-tape machine give the exponent \(16\).  Lazy handles
+move an input head only to adjacent cells, which gives independence from
+unread suffixes.  Full proof: \code{proofs/C20-L-realization.md}
+\(\langle1\rangle1\)--\(\langle1\rangle5\), instantiating
+\code{proofs/C17-machine-term-bridge.md}, clause 2.
+\end{proof}
 
-Figure~\ref{fig:exponent-ladder} is the whole cost ladder of this proof in one
-column, with the point where the exponent doubles marked.
+Figure~\ref{fig:exponent-ladder} is the cost ladder of the original sketch,
+which the proof above replaces.
 \begin{figure}[H]
 \centering
 \input{figs/fig-exponent-ladder.tex}
-\caption{The five steps that produce \eqref{eq:l-to-tm-bound}, ending at the one-tape conversion that squares a multitape bound.  Making the doubling explicit is what keeps the statement and the proof of Theorem~\ref{thm:l-to-tm} in agreement.}
+\caption{The five steps of the superseded sketch, ending at the one-tape conversion that squares a multitape bound and giving the exponent \(8\) from \(e_0=4\).  That derivation rests on the generic primitive contract and is not established; the proved exponent, for the completed registry, is \(16\) (Theorem~\ref{thm:l-to-tm}, \texttt{C17}, \texttt{C20}).  The figure is kept to show where the sketch's count went wrong: it charged no time for primitives beyond their declared fuel.}
 \label{fig:exponent-ladder}
 \end{figure}
-
-There are at most \(f\leq N\) microsteps, so the simulation itself costs at
-most \(c^2N^3\); decoding the input serialization and writing the final answer
-each take a constant number of passes over a track of length at most \(cN\),
-which is absorbed.  Charged primitives run on their fixed reference machines
-in at most \(c_p(1+\kappa_p+\sum_i|v_i|)^{e_p}\) steps, and
-\(\kappa_p\leq f\leq N\) with \(\sum_i|v_i|\leq cN\), so each such step costs
-at most \(c_p(c'N)^{e_p}\); since the registry is fixed when \(\mathcal L\) is
-fixed, \(e_{\max}=\max_pe_p\) is a constant.  Taking
-\(e_0=\max\{4,\,1+e_{\max}\}\) and increasing the constant, the whole
-\emph{multitape} run is bounded by \(C\,N^{e_0}\).
-
-Converting that fixed multitape machine to the paper's one-tape convention
-costs the standard quadratic overhead, so the one-tape running time is at most
-\(C_L\,N^{2e_0}\).  With the registry fixed here, \(e_0=4\) and the stated
-exponent is \(8\); this proves \eqref{eq:l-to-tm-bound}.  The exponent is not
-optimized and nothing downstream depends on its value: Theorem~\ref{thm:lambda-preservation}
-and the \(A\)-rescaling use only the existence of \emph{some} fixed \(e\) and
-\(C_L\) with \(\Time_{U_{\mathcal L}}(d,u,f)\leq C_L(|d|+|u|+f+1)^e\).  A
-different primitive registry replaces \(8\) by \(2\max\{4,1+e_{\max}\}\)
-throughout.
-
-The simulator description contains only the parser, CEK transition table,
-primitive registry, and serializers, so its length is \(b_U\), independent of
-\(d,u,f\).  The paper's hardwiring convention embeds \(d\) once and gives the
-linear description bound.  For separate input tapes, a handle stores a tape
-number and head position.  One microstep can move such a head by at most the
-work performed during that charged step, so no more than \(f\) input symbols
-can be inspected.  Removing the untouched encoded suffixes from the preceding
-storage account yields the refined bound.  Taking a maximum over all
-\((x,y,a,b)\) now proves \eqref{eq:decider-term-time}; arbitrarily long unread
-suffixes do not affect it.
-\end{proof}
 
 \subsection{The resource dictionary}
 
@@ -1122,7 +1311,7 @@ bidirectional quantitative bridge, including both linear description bounds.
 \begin{figure}[H]
 \centering
 \input{figs/fig-resource-dictionary.tex}
-\caption{Compiling a term costs a fixed polynomial in fuel and description size, interpreting a machine costs a fixed polynomial in time and input, and the description bounds are linear in both directions.  Naming the polynomials, rather than asserting that simulations exist, is what lets \(\lambda\)-boundedness survive the change of language.}
+\caption{Compiling a term costs a fixed polynomial in fuel and description size (exponent \(16\), Theorem~\ref{thm:l-to-tm}), interpreting a machine costs a fixed polynomial in time and input, and the description bounds are linear in both directions.  Naming the polynomials, rather than asserting that simulations exist, is what lets \(\lambda\)-boundedness survive the change of language.}
 \label{fig:resource-dictionary}
 \end{figure}
 
@@ -1137,17 +1326,18 @@ above give the following dictionary.
 Paper quantity & \(\mathcal L\) counterpart & Quantitative relation \\
 \midrule
 \(\Time_D(n)\) & decider fuel \(f_D(n)\) & Term to TM:
-\(\Time_D(n)\leq C_L(|D_{\mathcal L}|+f_D(n)+1)^8\).  TM to term:
-fuel \(c_DT(T+|u|)\). \\
+\(\Time_D(n)\leq C_L(|D_{\mathcal L}|+f_D(n)+1)^{16}\) in direct fuel.  TM to
+term: packed fuel \(c_0(s+k+1)T(T+|u|)\). \\
 \(\Time_S(n)\) & maximum sampler-mode fuel \(f_S(n)\) & Same two bounds,
 taking the maximum over the dimension, marginal, linear, and factor calls. \\
 \(|D|\) & \(|\operatorname{ser}(D_{\mathcal L})|\) & Each translation is
 linear: at most \(a_0|D|+b_0\) or \(a_U|D_{\mathcal L}|+b_U\). \\
 \(|S|\) & \(|\operatorname{ser}(S_{\mathcal L})|\) & The same linear bounds;
 static CL tables and source descriptions are counted once. \\
-\(\lambda\)-bounded & size at most \(\lambda\), fuel at most \(n^\lambda\) &
-Preserved in both directions as \(A\lambda\)-bounded for a universal integer
-\(A\), as proved below. \\
+\(\lambda\)-bounded & size at most \(\lambda\), \emph{direct} fuel at most
+\(n^\lambda\) & Preserved in both directions as \(A\lambda\)-bounded for a
+universal integer \(A\) (Theorem~\ref{thm:lambda-preservation}); with fuel
+measured by the packed call the preservation is false (\code{C22a}). \\
 Threshold \(n\geq C_0\) & same semantic index condition & Translation does not
 change \(n\); resource estimates may replace it by
 \(n\geq\max\{C_0,2\}\), never hide it in \(\poly\). \\
@@ -1163,57 +1353,55 @@ its proof, whose maximum determines the universal rescaling \(A\).
 \begin{figure}[H]
 \centering
 \input{figs/fig-lambda-preservation.tex}
-\caption{The machine-to-term direction contributes exponent \(3+\lceil\log_2(72c_0)\rceil\), while the term-to-machine direction contributes \(8+\lceil\log_2(C_L3^8)\rceil\).  Choosing one universal \(A\) above both calculations preserves the bounded verifier class in either language.}
+\caption{The two exponent calculations of the superseded sketch: \(3+\lceil\log_2(72c_0)\rceil\) for machine to term, with fuel measured by the packed call, and \(8+\lceil\log_2(C_L3^8)\rceil\) for term to machine.  The first is refuted as a reading of \(\lambda\)-boundedness (\texttt{C22a}), and the second uses the unestablished exponent \(8\); the proved theorem measures direct fuel and takes one integer \(A\) from \texttt{proofs/C17-machine-term-bridge.md} \(\langle1\rangle5.3\) with exponent \(16\).}
 \label{fig:lambda-preservation}
 \end{figure}
 
-\begin{theorem}[Preservation of \(\lambda\)-boundedness]
-\label{thm:lambda-preservation}\statuschip{C17}{SKETCH}\enspace%
-Fix the encodings and primitive registry above.  There is a universal integer
-\(A\geq1\) such that:
+\begin{theorem}[Preservation of \(\lambda\)-boundedness, direct reading]
+\label{thm:lambda-preservation}\statuschip{C17}{PROVED}\enspace%
+Measure an \(\mathcal L\)-verifier's fuel by \emph{direct} application on
+separately supplied arguments (the direct verifier entry of
+Definition~\ref{def:l-complete}), and require totality: a value of the
+declared sort at some finite fuel on every call, \(n=1\) included.  There is
+one integer \(A\geq1\) such that:
 \begin{enumerate}
-\item translating any \(\lambda\)-bounded paper verifier term-by-term with
-Theorem~\ref{thm:tm-to-l} gives an \(A\lambda\)-bounded
-\(\mathcal L\)-verifier;
-\item compiling any \(\lambda\)-bounded \(\mathcal L\)-verifier with
-Theorem~\ref{thm:l-to-tm} gives an \(A\lambda\)-bounded paper verifier.
+\item every \(\lambda\)-bounded paper verifier is mapped, by the lazy direct
+entry, to an \(A\lambda\)-bounded \(\mathcal L\)-verifier;
+\item every \(\lambda\)-bounded total \(\mathcal L\)-verifier is mapped, by the
+doubling literal-code driver of Theorem~\ref{thm:l-to-tm}, to an
+\(A\lambda\)-bounded paper verifier.
 \end{enumerate}
-The translation preserves the verifier's index and its input/output function.
+Both maps preserve the index and the input/output function.  \(A\) depends
+only on the fixed registry, the loader and a finite set of fixed drivers,
+never on the verifier, \(\lambda\) or \(n\).
 \end{theorem}
 
-\begin{proof}
-For the first direction, \(|M|\leq\lambda\) and the size theorem gives
-\(|\langle\!\langle M\rangle\!\rangle|\leq(a_0+b_0)\lambda\), since \(\lambda\geq1\).
-At index \(n\geq2\), the paper machine runs for \(T\leq n^\lambda\).  It can
-inspect or emit at most \(T\) tape symbols.  Across at most six input tapes the
-portion relevant to the computation therefore has encoded length at most
-\(8n^\lambda\), after increasing the constant to cover \(\log n\) and mode
-tags.  Also
-\(c_M\leq c_0(\lambda+7)\leq8c_0n^\lambda\).  Theorem~\ref{thm:tm-to-l}
-then requires at most
-\[
- 8c_0n^\lambda\cdot n^\lambda\cdot9n^\lambda
- =72c_0n^{3\lambda}
- \leq n^{(3+\lceil\log_2(72c_0)\rceil)\lambda}.
-\]
-The last inequality uses \(n\geq2\) and \(\lambda\geq1\).  It applies to
-both the sampler and decider.
-
-For the second direction, hardwiring gives description size at most
-\((a_U+b_U)\lambda\).  With fuel at most \(n^\lambda\), the lazy-input form of
-\eqref{eq:decider-term-time} is at most
-\[
- C_L(\lambda+n^\lambda+1)^8
- \leq C_L(3n^\lambda)^8
- \leq n^{(8+\lceil\log_2(C_L3^8)\rceil)\lambda}.
-\]
-We used \(\lambda\leq2^\lambda\leq n^\lambda\).  The same calculation holds
-for every sampler mode.  Taking \(A\) to be the maximum of the four displayed
-description and exponent coefficients proves both assertions.  Semantics is
-preserved by Theorems~\ref{thm:tm-to-l} and~\ref{thm:l-to-tm}; neither
-translation changes the binary index.
+\begin{proof}[Proof outline]
+For the first direction a direct entry reads only the cells the paper
+machine visits, so the fuel per simulated transition is a fixed polynomial in
+\(s\leq\lambda\) and the time \(T\leq n^\lambda\), with no charge for unread
+input.  For the second, the driver doubles a private budget until the direct
+run returns; clause 2 of Theorem~\ref{thm:l-to-tm} bounds each trial by
+\(C_L(|t|+f+1)^{16}\), and the trials stop at some \(f\leq 2n^\lambda\).  For \(n\geq2\) and
+\(\lambda\geq1\) both polynomials are at most \(n^{A\lambda}\) for a single
+fixed \(A\).  Full proof: \code{proofs/C17-machine-term-bridge.md}, clause 3
+and \(\langle1\rangle5.3\).
 \end{proof}
 
+\paragraph{Refuted: the quoted-call reading.}\statuschip{C22a}{REFUTED}\enspace The sketch
+measured an \(\mathcal L\)-verifier's fuel by the packed external call
+\eqref{eq:tm-to-l-bound} and claimed some \(A_0\) for which every
+\(\lambda\)-bounded paper verifier has a term whose call
+\(\Eval_{\mathcal L}(\operatorname{ser}(t),\operatorname{enc}_5(\operatorname{bin}n,x,y,a,b);f)\)
+decides within \(f\leq n^{A_0\lambda}\) for all \(n\geq2\) and all strings.
+This is false for every \(A_0\): take the decider that writes \(1\) and halts
+after one transition, with the field-two identity sampler, \(n=2\) and
+\(x=0^j\) with \(j=2^{A_0\lambda}\); the prepaid tariff
+\(h\geq2j>2^{A_0\lambda}\) alone exceeds the budget, and the paper's
+\(\Time_D\) ranges over all strings
+(\code{proofs/C22-refuted-sketch-clauses.md} (i)).  The true replacements are
+Theorem~\ref{thm:tm-to-l} (packed bound with the input length \(X\)) and
+Theorem~\ref{thm:lambda-preservation} (direct reading).
 
 The constants \(a_0,b_0,c_0,a_U,b_U,C_L\), fixed arities, serialization tags,
 and the universal simulation exponent are absorbed when the paper writes
@@ -1231,8 +1419,9 @@ notation.
 \begin{reminder}
 Kleene's theorem in Section~\ref{sec:refresher-kleene} produced a behavioral
 fixed point by applying a parameter-fixing compiler to its own code.  We now
-repeat that construction with explicit description-size bounds and identify
-it with the paper's diagonal verifier.
+repeat that construction with explicit description-size bounds and compare
+it with the paper's diagonal verifier; the comparison turns out to be weaker
+than first sketched (\code{C22b}).
 \end{reminder}
 
 \subsection{The recursion theorem with size accounting}
@@ -1242,19 +1431,22 @@ machine with description \(e\).  We use equality of partial functions only in
 the conclusion; every operation in the construction acts on strings.
 
 \begin{lemma}[The \(s\)-\(m\)-\(n\) operation]
-\label{lem:smn}\statuschip{C18}{SKETCH}\enspace%
-For every \(r,k\geq1\) there is a total source transformer \(s_{r,k}\) such
-that
+\label{lem:smn}\statuschip{C18}{PROVED}\enspace%
+For fixed \(r,k\geq1\), the printer \(s_{r,k}\) that iterates the paper's
+hardwiring of \(e,z_1,\ldots,z_r\) into a fixed faithful driver is a total
+string map such that, for every description \(e\) and all strings \(z,x\),
 \[
  \varphi_{s_{r,k}(e,z_1,\ldots,z_r)}^{(k)}(x)
- =\varphi_e^{(r+k)}(z_1,\ldots,z_r,x).
+ \simeq\varphi_e^{(r+k)}(z_1,\ldots,z_r,x),
 \]
-Under the paper's hardwiring convention there are constants
-\(a_s,b_s\), depending only on \(r,k\), for which
+where \(\simeq\) means that both sides halt with equal output or both
+diverge.  There are integers \(a_s,b_s\geq1\), depending only on \(r,k\) and
+the hardwiring convention, for which
 \[
  |s_{r,k}(e,z)|\leq a_s\bigl(|e|+\textstyle\sum_i|z_i|\bigr)+b_s,
 \]
-and the output code is computed in time linear in the right-hand side.
+and the output is constructed in time linear in
+\(1+|e|+\sum_i|z_i|\).
 \end{lemma}
 
 Figure~\ref{fig:smn-sizes} follows the static strings into the printed wrapper
@@ -1266,7 +1458,7 @@ while keeping the \(k\) live inputs outside the hardwiring pass.
 \label{fig:smn-sizes}
 \end{figure}
 
-\begin{proof}
+\begin{proof}[Proof outline; full proof \code{proofs/C18-self-reference.md}, clause 1]
 Output the fixed wrapper which writes
 \(\operatorname{enc}_{r+k+1}(e,z_1,\ldots,z_r,x)\) on its work tape and invokes
 the universal machine \(U_{r+k}\).  The wrapper contains one copy of each
@@ -1280,20 +1472,18 @@ forever.
 For the paper, the next theorem buys self-reference while keeping the fixed
 point's source length linear in the source transformer.
 \begin{theorem}[Kleene's second recursion theorem, paper model]
-\label{thm:kleene-two}\statuschip{C18}{SKETCH}\enspace%
-Let \(Q\) be a total computable transformation from descriptions of
-\(k\)-input machines to descriptions of \(k\)-input machines.  There is an
-effectively constructible description \(e_Q\) such that
+\label{thm:kleene-two}\statuschip{C18}{PROVED}\enspace%
+Let \(k\geq1\) and let \(q\) be a unary description computing a map \(Q\)
+that is total on \(k\)-input descriptions.  Then
+\(e_Q=s_{1,k}(p,p)\), for the program \(p\) below, satisfies
 \[
- \varphi_{e_Q}^{(k)}=\varphi_{Q(e_Q)}^{(k)}.
+ \varphi_{e_Q}^{(k)}\simeq\varphi_{Q(e_Q)}^{(k)}
 \tag{10.1}\label{eq:kleene-fixed}
 \]
-If \(q\) is a description of the machine computing \(Q\), then, for constants
-\(a_K,b_K\) fixed by \(k\) and the encodings,
-\[
- |e_Q|\leq a_K|q|+b_K,
-\]
-and \(e_Q\) is constructed in time polynomial in \(|q|\).
+pointwise, with \(|e_Q|\leq a_K|q|+b_K\), where \(a_K=2a_sa_1\) and
+\(b_K=2a_sb_1+b_s\) depend only on \(k\), the codecs and the printers, and
+\(e_Q\) is constructed in time linear in \(|q|\).  No equality of running
+times or of bytes is asserted.
 \end{theorem}
 
 Figure~\ref{fig:kleene-sizes} keeps both copies of \(p\) visible from their
@@ -1305,7 +1495,7 @@ construction through the behavioral equality.
 \label{fig:kleene-sizes}
 \end{figure}
 
-\begin{proof}
+\begin{proof}[Proof outline; full proof \code{proofs/C18-self-reference.md}, clause 2]
 By Lemma~\ref{lem:smn} with \(r=1\), let \(s(z,z)\) denote the description
 obtained by hardwiring the string \(z\) into the first input of the program
 \(z\) itself --- the same operation as in Part~I --- for a suitable
@@ -1330,8 +1520,8 @@ The program \(p\) contains one copy of \(q\) and fixed code for \(s\) and the
 universal evaluator, so \(|p|\leq a_1|q|+b_1\).  Applying the linear size bound
 of Lemma~\ref{lem:smn} to \(s(p,p)\) gives
 \(|e_Q|\leq2a_s a_1|q|+(2a_sb_1+b_s)\).  These are the asserted
-\(a_K,b_K\).  Printing the two wrappers and executing the total hardwiring
-transformations takes polynomial time under the paper's conventions.
+\(a_K,b_K\).  Printing the two wrappers and executing the two hardwiring
+passes takes linear time under the paper's conventions.
 \end{proof}
 
 \subsection{The call-by-value Z combinator and YCode}
@@ -1379,37 +1569,53 @@ larger source tree materialized only on demand.
 For the paper, the next theorem buys an operational self-code equation whose
 unfolding cost and serialized size are both explicit.
 \begin{theorem}[Description-level fixed-point equation]
-\label{thm:ycode}\statuschip{C18}{SKETCH}\enspace%
-For every well-sorted \(P\), argument tuple \(u\), and \(f\geq c_Y=3\),
+\label{thm:ycode}\statuschip{C18}{PROVED}\enspace%
+Let \(P:A\) be a sorted template with empty variable context and exactly one
+free site \(\mathsf{self\_code}:\mathsf{Quoted}(A)\).  Then
+\(\operatorname{YCode}(P)=\operatorname{Fix}(P)\) is closed,
+\[
+ |\operatorname{YCode}(P)|=|P|+c_{\rm fix},\qquad c_{\rm fix}=9\text{ bits}
+\]
+(the tag and \(\nu(1)\), Definition~\ref{def:l-complete}), and the source
+unfold \(S=P[\mathsf{self\_code}\mapsto\Quote(\operatorname{Fix}P)]\) has
+length \(|P|-|\operatorname{Hole}(\mathsf{self\_code},\mathsf{Quoted}(A))|
++|\Quote(\operatorname{Fix}P)|\).  For every matching tuple \(u\) of
+\emph{ready} argument values and every \(f\geq c_Y=3\), the direct runs of
+\(\operatorname{Fix}(P)\) at \(f\) and of \(S\) at \(f-3\) have the same
+outcome tag (timeouts and type errors included), every completed value or
+error run costs exactly \(3\) more on the Fix side, and the values agree up to
+the closure relation of the proof (bits are equal).  For \emph{lambda-headed}
+\(P\) the same holds for direct calls on proper ground literal arguments:
 \[
  \operatorname{eval}_{\mathcal L}(\operatorname{YCode}(P),u;f)
  =\operatorname{eval}_{\mathcal L}\!\left(
    \Specialize(P,\{\mathsf{self\_code}\mapsto d_P\}),u;f-c_Y\right).
 \tag{10.3}\label{eq:ycode-eval}
 \]
-Equivalently, if \(f_P\) is the code transformer represented by \(P\), the
-right side is conventionally written
-\(\operatorname{eval}_{\mathcal L}(f_P(\operatorname{YCode}(f_P)),u;
-f-c_Y)\).  Moreover
-\[
- |\operatorname{YCode}(P)|=|P|+c_{\rm fix}
-\]
-for the fixed four-bit Fix tag and its fixed sort annotation
-\(c_{\rm fix}=O(1)\).
 \end{theorem}
 
-\begin{proof}
-The unique Fix application rule performs three administrative actions: push
-the application frame, install the self-code heap link, and enter \(P\).  The
-resulting control, ordinary environment, and continuation are the same as for
-the specialized body; a lookup of the sole hole follows the installed link and
-therefore returns \(d_P\).  Subsequent transitions coincide by
-Theorem~\ref{thm:l-determinism}.  Exactly three units have been consumed, which
-proves \eqref{eq:ycode-eval}, including matching out-of-fuel and type-error
-outcomes.  Canonical serialization of Fix writes its fixed tag and annotation
-followed by one copy of the serialization of \(P\); it never expands the
-self-code link.  This proves the size equality.
+\begin{proof}[Proof outline]
+A good Fix at a ready matching application pays \(3\), binds the lexical self
+link to \(\operatorname{Code}(\operatorname{Fix}P)\) and resumes the ordinary
+application of \(P\); an induction over linked self sites shows that every
+later configuration corresponds to one of \(S\), where the site already holds
+the quoted code.  Serialization writes the Fix header and one copy of \(P\)
+and never expands the link.  Full proof:
+\code{proofs/C18-self-reference.md}, clause 3.
 \end{proof}
+
+\paragraph{Refuted: equation (10.3) for
+non-lambda heads.}\statuschip{C22e}{REFUTED}\enspace The sketch stated \eqref{eq:ycode-eval} for every
+well-sorted \(P\) and every literal tuple.  Counterexample, in the language of
+Definition~\ref{def:l-complete}: \(A_1=\mathsf{Arrow}(\mathsf{Bit};\mathsf{Bit})\),
+\(P=\operatorname{If}(\mathsf{head}(\mathsf{nil}),\ \lambda x.(\lambda
+z.\mathsf{true})(\mathsf{self\_code}),\ \lambda x.\mathsf{false})\), \(u=(\mathsf{true})\),
+\(f=9\).  \(S\) reaches \(\mathsf{TypeError}\) at cost \(6\) before preparing
+its argument, while \(\operatorname{Fix}(P)\) pays \(3\) for the literal
+argument and \(3\) for unfolding and is then out of fuel.  The ready-argument
+form above, and literal arguments for lambda-headed bodies, cover the
+self-reference used in compression
+(\code{proofs/C22-refuted-sketch-clauses.md} (iv)).
 
 \subsection{The paper's explicit diagonal program}
 
@@ -1454,6 +1660,15 @@ description.  Define
  V_{M,\lambda}=(S_\lambda,\Quote(D_{M,\lambda})).
 \tag{10.5}\label{eq:dml}
 \]
+As written, \(D_{M,\lambda}\) is \emph{not total}: at \(n=1\) its inner budget
+\(\operatorname{FuelBound}(1,\lambda)=1\) is too small for any returned
+decider to produce a bit (\code{C22b} below).  The Julia term has the same
+defect: \code{src/compress.jl}:80--93 builds \(D_{M,\lambda}\) with inner
+budget \(\operatorname{FuelBound}(n,\lambda)\)
+(\code{src/ir/programs.jl}:939--945), and on the non-halting branch at \(n=1\)
+any returned code needs at least two units (\code{programs.jl}:907, 955,
+1073, 1084).  The corrected, total diagonal is
+Theorem~\ref{thm:total-diagonal}.
 
 Figure~\ref{fig:C-closed-verifier} closes the construction into the exact
 sampler--decider pair passed to the later game machinery.
@@ -1507,67 +1722,125 @@ self-code hole inside the nested bounded evaluations.
 \label{fig:psi-ml}
 \end{figure}
 
-For the paper, the next theorem buys the identification of the published
-\(\mathcal F\) trick, Kleene's theorem, and the IR fixed-point constructor.
-\begin{theorem}[Equivalence of the three fixed-point presentations]
-\label{thm:fixed-point-equivalence}\statuschip{C18}{SKETCH}\enspace%
-The following are translations of the same description-level construction:
-\begin{enumerate}
-\item the paper's explicit
-\(\mathcal F(\overline{\mathcal F},\overline M,\lambda,n,x,y,a,b)\);
-\item the Kleene fixed point of the transformer which hardwires
-\((\overline M,\lambda)\) and inserts the resulting decider code into \(\Compress\);
-\item the closed description \(D_{M,\lambda}\) in \eqref{eq:dml}.
-\end{enumerate}
-Under the simulations of Section~\ref{sec:simulation}, their deciders compute
-the same partial function.  Their description lengths are all
-\(O(|M|+\log\lambda+1)\), and their running times differ by a polynomial in
-\(|M|,\log\lambda,n\), the invoked fuel bounds, and the invoked machine times.
+\paragraph{Refuted: the three presentations compute the
+same partial function.}\statuschip{C22b}{REFUTED}\enspace The sketch asserted that the paper's
+\(e_F=\mathcal F(\overline{\mathcal F},\overline M,\lambda,\ldots)\), the
+Kleene fixed point \(e_K\), and \(D_{M,\lambda}\) of
+\eqref{eq:psi-ml}--\eqref{eq:dml}, with inner budget
+\(\operatorname{FuelBound}(n,\lambda)\), compute the same partial function on
+\((\operatorname{bin}n,x,y,a,b)\).  Counterexample: \(M\) never halts on blank
+input, \(\lambda=1\), \(n=1\), \(x=y=a=b=\varepsilon\).  The paper decider
+returns a bit, since \(\Compress\) and the compressed decider are total
+``regardless of what input is given'' (\code{gt-12-compression.tex}:426--449,
+488--492) and \code{gt-05-games-normalform.tex}:648--650 exempts \(n=1\) from
+the time bound.  The only reachable arm of \(D_{M,\lambda}\) runs the
+returned code under inner budget \(1^1=1\), and every closed decider code root
+needs at least two inner units (a lambda root needs a frame and a closure
+before beta, at least five units in the completed language; a Fix root pays
+\(c_Y=3\)), so no bit is returned at any ambient fuel or any \(F_C\) (\code{proofs/C22-refuted-sketch-clauses.md} (ii)).
+Pointwise agreement of budget-repaired diagonals is not refuted but is open:
+two fixed points of one transformer need not agree, and \(\Compress\) is
+description-sensitive.  No running-time comparison among the three is
+claimed.  The proved replacements follow.
+
+\begin{theorem}[Own-code equations of the paper and Kleene diagonals]
+\label{thm:fixed-point-equivalence}\statuschip{C18}{PROVED}\enspace%
+Let \(M\) be a paper machine, \(\lambda\geq1\), and
+\(L_0=1+|\overline M|+|\operatorname{bin}\lambda|\).  The paper diagonal
+\(e_F=H(\mathcal F,\overline M,\operatorname{bin}\lambda)\)
+(\code{fig:halt_f}) and the Kleene diagonal \(e_K=s_{1,5}(p,p)\) for the
+transformer \(Q_{M,\lambda}\) both have length \(O(L_0)\) with universal
+constants.  Each satisfies its own-code equation on every
+\((\operatorname{bin}n,x,y,a,b)\) with \(n\geq1\): accept on a successful
+\(n\)-step halting test, otherwise run the decider returned by
+\(\Compress((S_\lambda,\text{own description}),\lambda)\).  \(e_F\) is also
+a fixed point of \(Q_{M,\lambda}\), and \code{lem:dhalt-values} of
+\code{gt-12-compression.tex} follows for either diagonal from its own equation
+and the cited common sampler.  The term
+\(D_{M,\lambda}=\operatorname{YCode}(\Psi_{M,\lambda})\) has size
+\(O(L_0+|S^{\mathcal L}_\lambda|+|F_C|)\); this is linear only for compact
+sampler and budget fields, since the sources bound the sampler only by
+\(\operatorname{polylog}(\lambda)\) and the size is unbounded over all
+sufficient literals \(F_C\).  The halting-game conclusion
+(\code{thm:halting}) is not part of this theorem: it needs a
+\(\lambda\)-boundedness premise that is not established here for \(e_F\),
+\(e_K\) or \(D_{M,\lambda}\).
 \end{theorem}
 
-Figure~\ref{fig:three-presentations} identifies the translation along each
-edge of the paper--Kleene--YCode triangle.
+Figure~\ref{fig:three-presentations} shows the three presentations and the
+relation that was claimed among them.
 \begin{figure}[H]
 \centering
 \input{figs/fig-three-presentations.tex}
-\caption{The published \(\mathcal F(\overline{\mathcal F},\overline M,\lambda,\ldots)\), Kleene's \(e_Q=s(p,p)\), and \(D_{M,\lambda}=\operatorname{YCode}(\Psi_{M,\lambda})\) are three finite descriptions of the same partial function (after \code{fig:halt_f}).  Every edge preserves the self-code substitution and keeps size \(O(|M|+\log\lambda+1)\).}
+\caption{The published \(\mathcal F(\overline{\mathcal F},\overline M,\lambda,\ldots)\), Kleene's \(e_Q=s(p,p)\), and \(D_{M,\lambda}=\operatorname{YCode}(\Psi_{M,\lambda})\) (after \code{fig:halt_f}).  Each edge preserves the self-code substitution and each satisfies its own-code equation (Theorem~\ref{thm:fixed-point-equivalence}, \texttt{C18}); that the three compute the same partial function is refuted at \(n=1\) (\texttt{C22b}), and \(D_{M,\lambda}\) has size \(O(L_0+|S^{\mathcal L}_\lambda|+|F_C|)\), linear only for compact fields.}
 \label{fig:three-presentations}
 \end{figure}
 
-\begin{proof}
-In the paper, Step 2 of \(\mathcal F\) applies the hardwiring operation to the
-eight-input code supplied in its first argument.  When that argument is
-\(\overline{\mathcal F}\), the resulting five-input code is precisely the code
-of the outer decider
-\(D(n,x,y,a,b)=\mathcal F(\overline{\mathcal F},\overline M,\lambda,n,x,y,a,b)\).
-Thus the string given to \(\Compress\) is its own decider description.  This
-is the concrete \(s\)-\(m\)-\(n\) operation of Lemma~\ref{lem:smn} with the
-diagonal argument already chosen.
+\begin{proof}[Proof outline]
+Step~2 of \(\mathcal F\) hardwires its own first argument, so the string
+passed to \(\Compress\) is the code of the outer decider; this is
+Lemma~\ref{lem:smn} with the diagonal argument already chosen, and it gives
+both the own-code equation and the fixed-point property for \(e_F\).
+Theorem~\ref{thm:kleene-two} gives \(e_K\).  The size bounds count one copy of
+\(\overline M\), one binary \(\lambda\) and fixed code; for
+\(D_{M,\lambda}\), Theorem~\ref{thm:ycode} adds the literal sampler and budget
+fields.  Full proof: \code{proofs/C18-self-reference.md}, clause 4.
+\end{proof}
 
-Alternatively, let \(Q(e)\) output the code which performs the halting test and,
-on failure, applies \(\Compress\) to \((S_\lambda,e)\) and runs the returned decider.
-Theorem~\ref{thm:kleene-two} gives \(e_Q\) with
-\(\varphi_{e_Q}=\varphi_{Q(e_Q)}\), which is exactly the behavior just
-described.  Equation~\eqref{eq:ycode-source} performs the same substitution
-with \(e_Q\) represented by \(d_P\); Theorem~\ref{thm:ycode} proves the
-operational equation for \(D_{M,\lambda}\).  Translating it to a machine with
-Theorem~\ref{thm:l-to-tm}, or translating \(\mathcal F\) with
-Theorem~\ref{thm:tm-to-l}, preserves that behavior.
+\begin{theorem}[A total quoted diagonal and the games of its own compression]
+\label{thm:total-diagonal}\statuschip{C21}{PROVED}\enspace%
+For every paper machine \(M\), integer \(\lambda\geq1\), index \(n\geq0\) and
+strings \(x,y,a,b\), with \(u=(\operatorname{bin}n,x,y,a,b)\), there is an
+effective closed Decider term \(D^*\) of the completed language --- one outer Fix whose single self site
+feeds \(\mathsf{code\_bits}\); after a failed halting guard it runs, by a
+thunked zipper simulation with inner cap \(\operatorname{FuelLiteral}(32)\),
+a fixed paper worker \(W\) that prints \(J(z)\), computes
+\(S_\lambda=\ComputeSampler(\lambda)\), runs the paper \(\Compress\) and
+interprets the returned decider --- such that, with \(d=\operatorname{ser}(D^*)\),
+\(J(d)\) the five-input paper machine running the literal-code driver of
+Theorem~\ref{thm:l-to-tm} on \(d\) with budget doubling, and \(c\) the second
+component of \(\Compress((S_\lambda,J(d)),\lambda)\), both \(D^*(u)\) (at
+sufficient finite ambient fuel) and \([J(d)]_5(u)\) return \(1\) if \(M\)
+halts on blank input within \(n\) transitions and \([c]_5(u)\) otherwise.  This
+holds at \(n=1\), where no index-dependent budget occurs.  Moreover:
+\begin{enumerate}
+\item \(V=(S_\lambda,J(d))\) satisfies both clauses of \code{lem:dhalt-values}
+(\code{gt-12-compression.tex}:502--535) for every \(\lambda\) and \(n\);
+\item \(J(d)\) runs in time polynomial in \(|\overline M|,\lambda,n\) on all
+strings; for \(\lambda=2^{D_0}b_M^{2C}\) (\(b_M=2+|\overline M|\), universal
+\(C,D_0\)) \(V\) is \(\lambda\)-bounded with nine levels, and the dichotomy of
+\code{thm:halting} holds for this single diagonal: perfect PCC at every
+\(n\geq C_0\) if \(M\) halts, and \(\mathrm{Ent}=\infty\) with
+\(\operatorname{val}^*\leq1/2\) otherwise;
+\item \(e_F\) is a Kleene witness of the transformer of
+Theorem~\ref{thm:fixed-point-equivalence}; pointwise uniqueness of fixed
+points does not follow from the \code{thm:compression} contract.
+\end{enumerate}
+Only the classification is claimed, not equality of values with the paper's
+\(D^{\rm halt}\).  The verifier passed to \(\Compress\) is the paper-machine
+pair \((S_\lambda,J(d))\), not a term-level \(\Quote(D)\): this replaces
+\eqref{eq:psi-ml}--\eqref{eq:dml}, and no term-level compressor, no three-way
+pointwise equivalence and no time or size statement for independently printed
+native diagonals is asserted.
+\end{theorem}
 
-The displayed term contains one copy of \(M\), one binary literal \(\lambda\), and
-fixed code for the remaining operations.  Theorem~\ref{thm:ycode} therefore
-gives \(|D_{M,\lambda}|=O(|M|+\log\lambda+1)\).  The paper's hardwiring and the size
-calculation in Theorem~\ref{thm:kleene-two} give the same bound for the first
-two forms.  Finally, the two simulation theorems replace each bounded call by a
-fixed polynomial overhead.  Composition of finitely many such polynomials is
-a polynomial in the listed quantities, proving the time statement.
+\begin{proof}[Proof outline]
+The inner cap is a fixed literal, so no index-dependent budget can starve
+the returned decider; the work after the guard is done by a fixed paper
+worker that the term simulates, and the driver of Theorem~\ref{thm:l-to-tm}
+turns \(d\) back into the paper machine \(J(d)\) that \(\Compress\) receives.
+Totality and compression totality give the own-code equation at every
+\(n\geq1\); the time bound and \code{lem:lambda-bound}, \code{lem:lambda} and
+\code{thm:halting} of \code{gt-12-compression.tex} give items 1--2.  Full
+proof: \code{proofs/C21-fixed-point-presentations.md}.
 \end{proof}
 
 The paper notes that an earlier version used Kleene's recursion theorem and
 that its published presentation uses \(\mathcal F\) explicitly.
-\gt{fig:halt_f}{ground-truth/gt-12-compression.tex}  Theorem~\ref{thm:fixed-point-equivalence}
-explains why those presentations differ in notation rather than in the
-description passed to compression.
+\gt{fig:halt_f}{ground-truth/gt-12-compression.tex}
+Theorem~\ref{thm:fixed-point-equivalence} shows that both satisfy the same
+form of own-code equation; it does not show that they, or the term
+\(D_{M,\lambda}\), compute one partial function (\code{C22b}).
 
 What must \(\Compress\) do with the quoted body?  It first applies
 \(\Specialize\) to the static verifier and parameter holes, obtaining closed
@@ -1585,7 +1858,7 @@ remain cited inputs.
 \begin{figure}[H]
 \centering
 \input{figs/fig-C-selfref-boundary.tex}
-\caption{The green path closes \(\Psi_{M,\lambda}\) with \(\operatorname{YCode}\) and emits the finite bytes of \(\overline{V_{M,\lambda}}\), after which the arrow crosses a dashed boundary to low-degree soundness, rigidity, repetition, and gap preservation.  Self-reference supplies the program consumed by those theorems; it supplies none of their analytic conclusions.}
+\caption{The green path closes \(\Psi_{M,\lambda}\) with \(\operatorname{YCode}\) and emits the finite bytes of \(\overline{V_{M,\lambda}}\) (a term that is not total at \(n=1\), \texttt{C22b}; the total diagonal is Theorem~\ref{thm:total-diagonal}), after which the arrow crosses a dashed boundary to low-degree soundness, rigidity, repetition, and gap preservation.  Self-reference supplies the program consumed by those theorems; it supplies none of their analytic conclusions.}
 \label{fig:C-selfref-boundary}
 \end{figure}
 

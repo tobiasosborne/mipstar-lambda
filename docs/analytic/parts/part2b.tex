@@ -10,78 +10,68 @@ into locally checkable tableau data.
 
 \subsection{A local encoding of bounded evaluation}
 
-For closed \(t\), input \(u\), and fuel \(F\), the \emph{bounded trace} is
+For closed \(t\), input \(u\), and fuel \(F\), the CEK run is the sequence
 \[
- \mathcal T(t,u,F)=(C_0,C_1,\ldots,C_r),\qquad r\leq F,
+ (C_0,C_1,\ldots,C_r),\qquad r\leq F,
 \]
 where \(C_0\) is the initial CEK configuration and each \(C_{i+1}\) is its
-unique small-step successor.  A row records the current term pointer,
-environment-frame pointers, continuation, heap, primitive microstate, outcome
-flag, and binary fuel.  If evaluation halts early, a fixed self-looping final
-state pads the trace to \(F+1\) rows.  This is the promised sequence of
-\((\text{term},\text{environment},\text{fuel})\) configurations, with the
-continuation and heap made explicit so that one-step validity is local.
+unique small-step successor (Theorem~\ref{thm:l-determinism}).  The tableau
+below, however, is \emph{not} this CEK trace.  The proved construction
+(\code{C19}) encodes the \emph{physical} run of one fixed single-head machine
+\(U\): the driver of Theorem~\ref{thm:l-to-tm} together with the evaluator
+\(E\) that decides the external acceptance predicate, simulated on one tape.
+Under hypothesis P --- \(E\) decides the predicate within
+\(C(1+|d|+|\operatorname{enc}_5(u)|+F)^e\) steps, which
+Theorem~\ref{thm:l-to-tm} supplies with \(e=16\) for the completed
+language --- this run has \(T+1\) rows, \(T\) a fixed polynomial in \(F\) and
+\(\sigma\geq|d|\); a halting self-loop pads it.
 Figure~\ref{fig:trace-tableau} isolates the radius-one dependency inside that
-full padded history.
+padded history.
 
 \begin{figure}[H]
 \centering
 \input{figs/fig-trace-tableau.tex}
-\caption{The amber three-cell window in row \(C_i\) fixes the marked successor cell and moved head in \(C_{i+1}\).  Locality turns a fuel-bounded evaluation into finite constraints, while a halting self-loop supplies exactly \(F+1\) rows.}
+\caption{The amber three-cell window in row \(C_i\) fixes the marked successor cell and moved head in \(C_{i+1}\).  Locality turns a fuel-bounded evaluation into finite constraints, while a halting self-loop pads the run.  In the proved construction the rows are those of the single-head simulator \(U\) (\(T+1\) rows), not CEK configurations, and the window function exists for that chosen machine (Lemma~\ref{lem:transition-window}, \texttt{C19}).}
 \label{fig:trace-tableau}
 \end{figure}
 
-To obtain a finite-alphabet tableau, compile the CEK evaluator and each charged
-primitive to a fixed multitape Turing machine \(\widehat U_{\mathcal L}\).
-The read-only code track contains \(\operatorname{ser}(t)\); input tracks hold
-lazy argument tapes; work tracks hold the environment, heap, stack, and fuel.
-Pointer arithmetic, traversal, and a primitive of charge \(k\) are expanded
-into their elementary head moves.  One microstep changes the finite control,
-the cells under the heads, and the head positions by at most one.
+The sketch compiled the evaluator to a multitape machine
+\(\widehat U_{\mathcal L}\) with one track per tape, one head marker per
+track and the finite control kept as a separate component, and argued a window
+lemma for that encoding.  That generic lemma is false (\code{C22c} below).
+The proved lemma is existential and is about one chosen machine: the
+single-head simulator \(U\), with its control state written on the head cell
+and one track.
 
 \begin{lemma}[Transition-window lemma]
-\label{lem:transition-window}\statuschip{C19}{SKETCH}\enspace%
-There is a finite alphabet \(\Gamma_{\mathcal L}\), a fixed number \(r_0\) of
-tracks, and a Boolean function
-\[
- \omega:\bigl(\Gamma_{\mathcal L}^{3}\bigr)^{r_0}
-       \times Q_{\mathcal L}\longrightarrow
-       \Gamma_{\mathcal L}^{r_0}\times Q_{\mathcal L}
-\]
-with the following property.  For every nonboundary cell \(j\), the symbols in
-cell \(j\) of row \(i+1\), together with the next finite-control state, are
-determined by the radius-one windows
-\((j-1,j,j+1)\) of row \(i\) and the current control state.  Boundary cells use
-a fixed endmarker version of the same rule.  Conversely, if two consecutive
-rows have one head marker on each track, agree with \(\omega\) at every window,
-and have valid endmarkers, then the second row is exactly the successor of the
-first under the small-step semantics.
+\label{lem:transition-window}\statuschip{C19}{PROVED}\enspace%
+For the fixed single-head simulator \(U\) of the driver and \(E\) there are a
+finite alphabet \(\Gamma_{\mathcal L}\), one track (\(r_0=1\)) and a Boolean
+function \(\omega(l,c,r,c')\) such that, for two rows with valid endmarkers,
+legal symbols and exactly one physical head, the second row is the one-step
+successor of the first if and only if \(\omega\) holds at every position.  No
+time bound is needed for this.
 \end{lemma}
 
-\begin{proof}
-Encode a head by pairing the tape symbol with one of the finitely many machine
-states when that head is the active head, and use a separate finite-control
-track for the other heads.  In one transition, a cell farther than one position
-from every head is copied.  At a head cell, the transition table determines the
-written symbol and next state from the old state and scanned symbols.  At its
-left and right neighbors, the table determines whether the head marker enters;
-it cannot enter any other cell because heads move by at most one.  These cases
-depend only on the three displayed cells on each track.  They are mutually
-exclusive once the old row has one head per track, and therefore define the
-finite function \(\omega\).  Endmarkers replace missing neighbors by a fixed
-boundary symbol.
-
-For the converse, consider each track.  Away from the unique old head, the
-local copy case forces equality.  In the three-cell neighborhood of that head,
-the transition case forces the unique symbol write, direction, and new head
-position specified by the machine table.  The local rules also force all other
-cells not to acquire a head.  Repeating this argument for every track and
-using the shared finite-control component gives precisely one transition of
-\(\widehat U_{\mathcal L}\).  Primitive execution and CEK operations introduce
-no exceptional case because they were compiled into the same elementary
-machine steps.  The correspondence between those microstates and the weighted
-semantics was part of the construction in Section~\ref{sec:resource-lambda}.
+\begin{proof}[Proof outline]
+With the state on the head cell, a cell at distance at least two from the
+head is copied, and the head cell and its two neighbours are determined by
+the transition table from the radius-one window; endmarkers handle the
+boundary.  Conversely, agreement with \(\omega\) everywhere and the
+single-head condition force exactly the table's write, move and new state.
+Full proof: \code{proofs/C19-cook-levin-L.md}, clause 1.
 \end{proof}
+
+\paragraph{Refuted: the generic multitrack window lemma.}\statuschip{C22c}{REFUTED}\enspace
+The sketch's argument claimed, for \emph{every} multitape machine whose step
+changes the control, the scanned cells and each head position by at most one,
+that the direct multitrack encoding with the control as a separate component
+admits such an \(\omega\) on radius-one windows.  Counterexample: a two-tape
+machine with head~1 at column~1 and head~2 at column~5, in a state that copies
+the bit under head~2 into the cell under head~1, reached from two inputs that
+differ only at track~2, column~5.  Columns~0--2 and the control agree in both
+runs, but the new column-1 symbol differs
+(\code{proofs/C22-refuted-sketch-clauses.md} (iii-a)).
 
 \begin{figure}[t]
 \centering
@@ -91,70 +81,101 @@ semantics was part of the construction in Section~\ref{sec:resource-lambda}.
 \end{figure}
 \subsection{The succinct 3SAT circuit}
 
-Let the row width be \(W\).  In \(F\) microsteps no head visits beyond the
-initial code and input plus \(F\) cells, so
-\(W=O(|t|+|u|+F)\).  Introduce Boolean variables for the constant-size binary
+Let the row width be \(W\).  In \(T\) steps the head visits at most the
+initial code and input plus \(T\) cells, so \(W=O(|t|+|u|+T)\).  Introduce Boolean variables for the constant-size binary
 encoding of every tableau cell and control-state bit.  The formula asserts:
 the initial row contains \(t,u,F\); every row and track has the prescribed
 format and head marker; each adjacent pair obeys every transition window; and
 the last row is accepting.  Each assertion involves a constant window except
 binary addressing and the initial read-only strings.  Fixed Tseitin gadgets
-turn it into 3CNF with \(O(FW)\) variables and clauses.
+turn it into 3CNF with \(O(TW)\) variables and clauses.
 
 For the paper, the next theorem buys a small circuit describing an enormous
 bounded verifier tableau, which is the input expected by answer reduction.
 Figure~\ref{fig:succinct-circuit} follows one clause index through that circuit.
 \begin{theorem}[Succinct Cook--Levin for \(\mathcal L\)]
-\label{thm:l-succinct-sat}\statuschip{C19}{SKETCH}\enspace%
-There is an algorithm which, on
-\((t,n,F,Q,\sigma,x,y)\), where \(|t|\leq\sigma\) and \(|x|,|y|\leq Q\),
-outputs a Boolean circuit \(C_{t,n,F,Q,\sigma,x,y}\) deciding membership of an
-indexed signed clause in a 3CNF formula \(\Phi\).  Its index width is
-\(O(\log F+\log\sigma)\), its size and construction time are
+\label{thm:l-succinct-sat}\statuschip{C19}{PROVED}\enspace%
+Fix the completed language, admitted closed five-argument descriptions
+\(d=\operatorname{ser}(t)\) with binary index, string arguments and
+\(\mathsf{Bit}\) result, \(v=\operatorname{bin}(n)\) and
+\(u=(v,x,y,p,q)\); acceptance means that the \emph{external} call
+\(\Eval_{\mathcal L}(d,u;F)\), with the tariff
+\(h=3+|d|+|\operatorname{enc}_5(u)|\) prepaid, returns
+\(\mathsf{Value}(1_{\mathsf{Bit}})\), while false, \(\mathsf{TypeError}\) and
+\(\mathsf{OutOfFuel}\) reject.  Assume hypothesis P (supplied with \(e=16\) by
+Theorem~\ref{thm:l-to-tm}).
+\begin{enumerate}
+\item A uniform algorithm on \((t,n,F,Q,\sigma,x,y)\) with \(|d|\leq\sigma\)
+and \(|x|,|y|\leq Q\) outputs a 3SAT relation circuit (three \(m\)-bit
+addresses, three signs) of a 3CNF \(\Phi\) on \(2^m\) variables whose first
+\(2F\) and next \(2F\) variables are blocks \(A\) and \(B\), such that for
+all \(A,B\):
 \[
- \poly(\log n,\log F,Q,\sigma),
+ (\exists c)\,\Phi(A,B,c)\iff A=P_F(p),\ B=P_F(q)\text{ for some }p,q
+\]
+with \(\Eval_{\mathcal L}(d,(v,x,y,p,q);F)\) accepting,
+where \(P_F\) pads with the answer codec \(0\mapsto00\), \(1\mapsto01\),
+\(\sqcup\mapsto10\).  The width
+\(m=\lceil\log_2(4F+J(T+1)W)\rceil\) depends only on \(F,\sigma\) and is
+\(O(\log(F+2)+\log(\sigma+2))\); size and construction time are
+\[
+ \poly\bigl(|v|,\log(F+2),Q+1,\sigma+1\bigr),
 \tag{11.1}\label{eq:l-succinct-size}
 \]
-and for every pair of answer strings \(a,b\) the formula is satisfiable with
-the prescribed input bits if and only if
-\(\Eval_{\mathcal L}(\Quote(t),(n,x,y,a,b);F)\) accepts.  Holding the public
-input fixed, the transition component of the circuit has size
-\(\poly(\log F,|t|)\); the \(Q\) term in \eqref{eq:l-succinct-size} is solely
-the hardwired initialization data \(x,y\).
+with no \(Q\leq F\) hypothesis (when \(3+|d|+2(|v|+|x|+|y|)+10>F\) the public
+lower bound on \(h\) yields a contradictory relation).
+\item With \(L=2^{\lceil\log_2(2\max(1,F))\rceil}\), the decoupled five-block
+relation of Section~\ref{sec:l-cook-levin}.3 (block lengths \(L,L,M,M,M\))
+has, for all \(A^*,B^*\) of length \(L\), a satisfying assignment of its last
+three blocks iff \(A^*=P_{L/2}(p)\), \(B^*=P_{L/2}(q)\), \(|p|,|q|\leq F\),
+accepted as above, with the same bounds.
+\end{enumerate}
+Agreement with a verifier's unbounded decision needs \(F\) sufficient for the
+external call on the inputs in question; Theorem~\ref{thm:external-fuel}
+supplies it.  The parameter-only majorant \(s=1+3aB^{b_*}\) of the proof
+(\(\langle1\rangle4.3\)) bounds both circuits; the explicit padded size
+function is in Theorem~\ref{thm:external-fuel}.  The row states a uniform
+theorem under P and its instantiation on the completed language, where P
+holds with no further hypothesis besides the interface, canonical matching
+data and the size bounds.
 \end{theorem}
 
-\begin{proof}
-Given a clause index, the circuit first decodes whether the requested clause is
-an initialization, uniqueness/format, transition, or acceptance clause.  Row
-and column numbers use \(O(\log F+\log W)\) bits.  For a transition clause it
-computes the addresses of a radius-one window and evaluates the finite truth
-table \(\omega\) from Lemma~\ref{lem:transition-window}; binary addition,
-comparison, and multiplexing have size polynomial in those address lengths.
-For an initialization clause it selects a bit of the canonical code or public
-input.  A balanced selector for a hardwired string has size linear in
-\(|t|+Q+\log n\).  Format and final-state clauses use fixed truth tables.
-Finally it emits the three variable addresses and signs of the selected
-3CNF gadget.  This proves the circuit and construction bounds.  Since
-\(W=O(|t|+Q+F)\), \(\log W=O(\log F+\log\sigma+\log(Q+1))\), which is absorbed
-by \eqref{eq:l-succinct-size} under \(Q\leq F\), as in the paper.
-
-If evaluation accepts, assign every tableau variable from its unique bounded
-trace and every Tseitin variable from its gadget value.  Initialization,
-transition, and acceptance clauses are then satisfied.  Conversely, any
-satisfying assignment contains the prescribed initial row.  Induction on the
-row number and the converse part of Lemma~\ref{lem:transition-window} forces
-each later row to be the unique evaluator successor.  The final clauses force
-that trace to accept.  The prescribed answer bits occupy the initial answer
-tapes, so the equivalence holds for each \(a,b\).
+\begin{proof}[Proof outline]
+Given a clause index, the circuit decodes an initialization, format,
+transition or acceptance clause of the tableau of \(U\), computes the
+addresses of a radius-one window and evaluates \(\omega\) of
+Lemma~\ref{lem:transition-window}; addressing is polynomial in the address
+lengths, and the hardwired strings \(d,v,x,y\) cost a selector linear in their
+lengths.  A satisfying assignment contains the prescribed initial row, and
+induction with the converse of Lemma~\ref{lem:transition-window} forces the
+physical run of \(U\), which by P accepts iff the external call does.  Full
+proof: \code{proofs/C19-cook-levin-L.md}, clauses 2--3.
 \end{proof}
+
+\paragraph{Refuted: unconditional existence for every
+completion.}\statuschip{C22d}{REFUTED}\enspace The sketch asserted the algorithm of
+Theorem~\ref{thm:l-succinct-sat} for \emph{every} completion of the rules
+of Section~\ref{sec:resource-lambda} satisfying \code{C16}'s conventions, in
+particular every positive operand-only charge for \(\mathsf{FuelBound}\).
+Counterexample: a computable diagonal tariff.  On operands \((z,1)\) with
+\(i=\nu_2(z)\), simulate printer \(i\) for \(2^z\) steps on the public
+instance of a term \(t_z\) that \(\Eval\)s a constant-true function at budget
+\(\operatorname{FuelBound}(z,1)\) (with \(n=2\), \(F_z=2^z\), \(Q=0\),
+\(\sigma_z=O(1+\log z)\)); charge \(F_z+1\) if the printed circuit admits the
+all-blank answers and \(1\) otherwise.  Every polynomial-time printer then
+fails its iff on empty answers for large \(z\)
+(\code{proofs/C22-refuted-sketch-clauses.md} (iii-b)).  The theorem holds for
+the completed language, whose \(\mathsf{FuelBound}\) tariff is fixed in
+Table~\ref{tab:l-registry}.
 
 This is the \(\mathcal L\)-description restatement of
 \code{prop:standard-succinct-sat}.  The paper's version takes \(D,n,T,Q,
 \sigma,x,y\), reserves the first \(2T\) encoded positions for each answer, and
 has size \(\poly(\log n,\log T,Q,\sigma)\).
 \gt{prop:standard-succinct-sat}{ground-truth/gt-10-answer-reduction.tex}
-Theorem~\ref{thm:l-to-tm} gives the same proposition by compilation; the proof
-above shows directly why a lambda evaluation trace has the required locality.
+The proof goes through compilation: Theorem~\ref{thm:l-to-tm} turns the
+external call into the physical run of a fixed machine, and it is that run,
+not the CEK trace, whose tableau has the required locality.
 Figure~\ref{fig:D-answer-block} draws the reserved answer block behind that
 placement property.
 \begin{figure}[H]
@@ -175,7 +196,8 @@ only if there are prefixes \(a',b'\), of lengths at most \(F\), such that
  a=\operatorname{enc}_\Gamma(a',\sqcup^{F-|a'|}),\qquad
  b=\operatorname{enc}_\Gamma(b',\sqcup^{F-|b'|}),
 \]
-and the term accepts \((n,x,y,a',b')\) within fuel \(F\).  The forward
+and the external call \(\Eval_{\mathcal L}(d,(\operatorname{bin}n,x,y,a',b');F)\)
+returns \(\mathsf{Value}(1_{\mathsf{Bit}})\).  The forward
 direction follows because the initialization clauses force the two reserved
 blocks to be valid padded tape rows; the backward direction fills those blocks
 from the accepting trace.  This is the exact placement property needed when
@@ -242,7 +264,14 @@ power-of-two length \(N_i=2^{n_i}\): the two answer blocks share the length
 blocks share \(R=2^{r_0}\) with \(r_0\) the succinct index width; the lengths
 need not agree across the two groups.  A satisfying five-tuple restricts to a
 satisfying trace assignment, and a satisfying trace extends by copying and
-padding; this proves the required if-and-only-if.
+padding; this proves the required if-and-only-if.  The proved version
+(Theorem~\ref{thm:l-succinct-sat}, item~2; \code{C19}(3)) fixes the details:
+\(L=2^{\lceil\log_2(2\max(1,F))\rceil}\) and \(M=2^m\); blocks missing from a
+clause are completed at address \(0\) with all signs; the equalities
+\(u_3=u_4=u_5\), \(A^*[i]=u_3[i]\) and \(B^*[i]=u_3[2F+i]\) for \(i<2F\); and
+the blank tail \((10)^{(L-2F)/2}\) with even index positive.  This corrects
+the tail signs of \code{gt-10}:1054--1057 and the repeat count \((L-2T)/2\) of
+\code{gt-10}:1123.
 \gt{sec:succinct-deciders}{ground-truth/gt-10-answer-reduction.tex}
 
 The intended analytic chain is
@@ -275,8 +304,77 @@ fixture's padded circuit is refused by \code{arith_q}
 \code{build_pcp}.  That fixture evidence is claim C10 at \textsc{TESTED}
 (\code{verdicts/tb3-r2.md}), with exactly this scope: two fixtures up to the
 padded circuit, one of them through the PCP and answer-reduction steps.  The general construction of this section is claim C19 at
-\textsc{SKETCH}; the alphabet, window function and answer-block reservation
-are not implemented, and the general contracts remain \grade{CITED}.
+\textsc{proved} (a written, reviewed proof, for the completed language) and
+its bridge to answer reduction is C23 at \textsc{proved}; the alphabet,
+window function and answer-block reservation are not implemented, and the
+Julia functions' general contracts remain \grade{CITED}.
+
+\subsection{External fuel and the bridge to answer reduction}
+
+\code{prop:standard-succinct-sat} speaks of a decider that accepts in time
+\(T\); Theorem~\ref{thm:l-succinct-sat} speaks of an external call at fuel
+\(F\).  The following theorem fixes the single public budget that makes the
+two agree.
+\gt{prop:standard-succinct-sat}{ground-truth/gt-10-answer-reduction.tex}
+
+\begin{theorem}[External fuel sufficiency]
+\label{thm:external-fuel}\statuschip{C23}{PROVED}\enspace%
+Fix the completed language, and let \(t\) be the decider of a total,
+directly \(\lambda\)-bounded \(\mathcal L\)-verifier
+(Theorem~\ref{thm:lambda-preservation}), \(\lambda\geq1\),
+\(d=\operatorname{ser}(t)\), \(v=\operatorname{bin}(n)\),
+\(u=(v,x,y,p,q)\).
+\begin{enumerate}
+\item If the ready call returns the bit \(b\) within \(D\) units (boundary
+check included), then the literal direct call returns \(b\) within \(D+15\),
+and \(\Eval_{\mathcal L}(d,u;F)\) returns \(b\) for every
+\(F\geq D+15+h\).  Hence for \(n\geq2\) and all strings
+\(F_u=n^\lambda+28+|d|+2(|v|+|x|+|y|+|p|+|q|)\) suffices.  At \(n=1\),
+\(n^\lambda\) must be replaced by a separately established direct budget: no
+computable function of \(\lambda\), a size bound and the length bounds bounds
+index-one direct fuel over all such verifiers.
+\item For integers \(T\geq1\), \(Q\leq T\), \(\sigma\geq|d|\) with
+\(|v|\leq T\), and direct fuel \(T\) sufficient for every call with
+\(|x|,|y|\leq Q\) and \(|p|,|q|\leq T\), the single budget
+\(F(T,\sigma)=28+\sigma+11T\) suffices for every such external call (at
+\(n=1\) the sufficiency of \(T\) is a premise, the analogue of the paper's
+\(\Time_D(n)\leq T(n)\)).
+\item Applying Theorem~\ref{thm:l-succinct-sat} at \(F(T,\sigma)\), reordering
+the first \(4F\) variables and forcing positions \([4T,4F)\) to blank pairs
+gives a 3SAT relation circuit on \(3m+3\) inputs such that for all
+\(a,b\in\{0,1\}^{2T}\): \((\exists c)\,\Phi(a,b,c)\) iff
+\(a=\operatorname{enc}_\Gamma(p,\sqcup^{T-|p|})\),
+\(b=\operatorname{enc}_\Gamma(q,\sqcup^{T-|q|})\), \(|p|,|q|\leq T\), and the
+verifier's bit on \((n,x,y,p,q)\) is \(1\).  This is
+\code{prop:standard-succinct-sat} with ``accepts in time \(T\)'' replaced by
+the verifier's bit; the decoupled five-block circuits follow with the same
+iff.  The proof gives explicit parameters (gate basis AND, OR, NOT with
+fan-in two, padded gate count \(s(n,T,Q,\sigma)\) with \(5m+5+s\) a power of
+two), polynomial in \(|v|,\log(T+2),Q+1,\sigma+1\).
+\item At \(n\geq2\), the reverse translation of
+Theorem~\ref{thm:lambda-preservation} gives a bit-identical paper decider of
+size \(\leq A\lambda\) and time \(\leq n^{A\lambda}\); with
+\(T\geq\max(n^{A\lambda},Q)\) and \(\sigma\) above both description lengths,
+``the external run returns \(1\)'', ``the term accepts'' and ``that paper
+machine accepts in time \(T\)'' coincide on every canonical answer pair.  For
+the paper's \(T(n)=2^{\mu\lambda n}\) use the parameter \(A\lambda\).
+\end{enumerate}
+Not claimed: a time or fuel bound at \(n=1\) from direct
+\(\lambda\)-boundedness; \(\log F\) polynomial in \(\log n\) and \(\lambda\)
+alone for the paper's exponential \(T(n)\) (one answer of length \(T(n)\)
+costs at least \(2T(n)\) of tariff); any statement about the Julia front end.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Five synthetic literals cost three units each, which gives \(D+15\); fuel
+monotonicity and the Quote/Eval equation
+(Theorems~\ref{thm:fuel-monotonicity}, \ref{thm:quote-eval}) add the prepaid
+tariff, and the rail codec bounds \(h\) by
+\(3+|d|+2(\text{lengths})+10\).  The circuit of item~3 is
+Theorem~\ref{thm:l-succinct-sat} at that budget, with unit clauses for the
+unused answer cells.  Full proof:
+\code{proofs/C23-external-fuel-sufficiency.md}.
+\end{proof}
 
 \subsection{Tseitin and arithmetization}
 
@@ -385,17 +483,19 @@ and singles out the coordinates that exceed two.
 \label{fig:occurrence-vector}
 \end{figure}
 The general occurrence formula is a written derivation, not a machine theorem.
-The downstream soundness repair is only \claim{C5}{SKETCH}.  With a symbolic
-bound \(\degF=\max_v\operatorname{occ}_v(F)\), the conservative formula-test
-term becomes \((\degF+5d)m'/q\), and
-\code{P_formula_structural} is an additional obligation.  Under an explicit
-fanout-reduction hypothesis, \(\operatorname{fanout}_{\max}\leq2\) gives
-\(\degF\leq7\) with the output literal, and \(d\geq8\) suffices for the
-individual-degree construction bound.  Absorption into the asymptotic
-parameter choice still needs the stated growth hypotheses; it is not promoted
-by the two finite computations.
+The downstream soundness statement is \claim{C5}{PROVED} (Section~\ref{sec:pcp-algebra}).
+With a symbolic bound \(\degF=\max_v\operatorname{occ}_v(F)\), the
+conservative formula-test term becomes \((\degF+5d)m'/q\), and
+\code{P_formula_structural} is a \emph{sufficient} check, not an obligation:
+at the paper's own tuple the direct degree count already gives soundness
+(\code{C5}, item~2(b)).  Under an explicit fanout-reduction hypothesis,
+\(\operatorname{fanout}_{\max}\leq2\) gives \(\degF\leq7\) with the output
+literal, and \(d\geq8\) suffices for the individual-degree construction bound
+of honest tables.  Neither finite computation promotes these general
+statements; the proof does.
 
 \section{The low-degree PCP as algebra}
+\label{sec:pcp-algebra}
 
 This section is one argument in four layers, and Figure~\ref{fig:four-layers}
 is its roadmap: what the prototype evaluates, what the evaluation is allowed to
@@ -1133,12 +1233,14 @@ A claim column reading ``no current row'' means exactly that: no
 row of \code{claims/CLAIMS.md} governs the object.  Where a transformation is
 built, its row grades the executed contract on named toys; the soundness
 theorem beside it stays \grade{CITED} and is never promoted by that row.  The
-thirteen theorems and lemmas of Sections~\ref{sec:resource-lambda}--%
+theorems and lemmas of Sections~\ref{sec:resource-lambda}--%
 \ref{sec:l-cook-levin} enumerated at the head of
 Section~\ref{sec:resource-lambda} are instead written derivations of this
-project, recorded as \code{C16}--\code{C19} at \textsc{SKETCH --- not yet
-adversarially verified}: a written derivation, no machine check, no converged
-verdict.  Part~II has two further lemmas with no row of their own.
+project, adversarially reviewed and recorded as \code{C16}--\code{C21} and
+\code{C23} at \textsc{proved} (with the completed definition of
+\(\mathcal L\), \code{C20}), while five sketched clauses are recorded as
+\code{C22a}--\code{C22e} at \textsc{refuted}.  Part~II has two further lemmas
+with no row of their own.
 Lemma~\ref{lem:zero-rewrite} states the implemented rewrite behind the division
 step of the \code{prop:zero-basis} proof (\code{gt-10} L1296--L1359), and
 Lemma~\ref{lem:level-laws} restates for levels the source's concatenation and
@@ -1146,9 +1248,11 @@ direct-sum lemmas (\code{gt-04} L282--L363).  C2 checks the rewrite on its
 fixtures.  C12 checks description-law AST equality against a separately
 transcribed table and evaluates the laws at the tracer index; concatenation
 and direct-sum semantic implications stay \grade{CITED}.  The general proofs
-here have not been reviewed.  \code{C16} covers Section~\ref{sec:resource-lambda}, \code{C17}
-Section~\ref{sec:simulation}, \code{C18} Section~\ref{sec:self-reference},
-and \code{C19} Section~\ref{sec:l-cook-levin}, as stated at the head of
+of these two lemmas have not been reviewed as such (the level clauses they
+feed are proved as \code{C7}).  \code{C16} covers Section~\ref{sec:resource-lambda}, \code{C17}
+Section~\ref{sec:simulation}, \code{C18} and \code{C21}
+Section~\ref{sec:self-reference}, and \code{C19} and \code{C23}
+Section~\ref{sec:l-cook-levin}, as stated at the head of
 Section~\ref{sec:resource-lambda}.
 Figure~\ref{fig:ladder} gives the status-bearing order of the tracer-bullet
 rungs, and Figure~\ref{fig:correspondence-map} compresses the six tables into
@@ -1156,7 +1260,7 @@ one evidence map.
 \begin{figure}[H]
 \centering
 \input{figs/fig-ladder.tex}
-\caption{The ladder runs TB0--TB3 along the top and TB4--TB7 back along the bottom: TB5 is anchoring and \(\Repeat\) (C13), TB6 the Pauli test and \(\Introspect\) (C14), TB7 the end-to-end \(\Compress\) (C15), and all three rest on the DL9 description API (C12).  Every chip is transcribed from \texttt{claims/CLAIMS.md} (state of 2026-10-01, every row C1--C19 and N1, with C5, C7 and the new C24, C25 updated to 2026-12-01), so the ladder grades claims rather than implementation completeness: TB7 executes as a toy-policy checkpoint while C15 remains \textsc{conjecture}.}
+\caption{The ladder runs TB0--TB3 along the top and TB4--TB7 back along the bottom: TB5 is anchoring and \(\Repeat\) (C13), TB6 the Pauli test and \(\Introspect\) (C14), TB7 the end-to-end \(\Compress\) (C15), and all three rest on the DL9 description API (C12).  Every chip is transcribed from \texttt{claims/CLAIMS.md} (state of 2026-10-01, every row C1--C19 and N1, with C5, C7, C16--C19 and the new C20--C25 updated to 2026-12-01), so the ladder grades claims rather than implementation completeness: TB7 executes as a toy-policy checkpoint while C15 remains \textsc{conjecture}.}
 \label{fig:ladder}
 \end{figure}
 \begin{figure}[H]
@@ -1174,7 +1278,7 @@ interface it does not replace.
 \begin{figure}[H]
 \centering
 \input{figs/fig-D-correspondence-description.tex}
-\caption{The paper's bounded decider passes through quoted and succinct IR sorts into the three front-end operations, which TB3 executes and checks on two named fixtures (C10 \textsc{tested}).  The dashed leaf is the general Cook--Levin construction for \(\mathcal L\), C19 at \textsc{sketch --- not yet adversarially verified}, like the other Part~II theorems \texttt{C16}--\texttt{C18} it rests on: written derivations, no machine check, no converged verdict.}
+\caption{The paper's bounded decider passes through quoted and succinct IR sorts into the three front-end operations, which TB3 executes and checks on two named fixtures (C10 \textsc{tested}).  The dashed leaf is the general Cook--Levin construction for \(\mathcal L\), C19 \textsc{proved} with its fuel bridge C23 \textsc{proved}, resting like the other Part~II theorems on \texttt{C16}--\texttt{C18} and the completed language \texttt{C20}: written, reviewed proofs that no fixture run replaces.}
 \label{fig:D-correspondence-description}
 \end{figure}
 
@@ -1189,25 +1293,28 @@ Paper object & Analytic statement & IR sort & Julia name & Grade & Claim \\
 & Machine conventions in Definition~\ref{def:paper-tm}; costed bridge in
 Theorems~\ref{thm:tm-to-l}--\ref{thm:l-to-tm}
 & \code{Quoted{A}} & \code{Quote}, \code{Eval}, \code{Specialize}
-& \constructed\ syntax; bridge analytic only & C17 \textsc{Sketch} \\
+& \constructed\ syntax; bridge analytic only & C17 \textsc{Proved};\newline C20 \textsc{Proved} \\
 \code{def:decider}\newline\code{gt-05-games-normalform.tex}
 & Five-input format in Definition~\ref{def:paper-decider}; bounds preserved by
-Theorem~\ref{thm:lambda-preservation} & \code{Quoted{Decider}}
+Theorem~\ref{thm:lambda-preservation} in the direct reading (packed reading
+refuted) & \code{Quoted{Decider}}
 & \code{description_length}, \code{decider_input_sorted} & \grade{CHECKED} on fixtures; bound analytic
-& C11 \textsc{Tested};\newline C17 \textsc{Sketch} \\
+& C11 \textsc{Tested};\newline C17 \textsc{Proved};\newline C22a \textsc{Refuted} \\
 \code{DESIGN} \S1.1
 & Determinism, fuel, quotation, and specialization:
 Theorems~\ref{thm:l-determinism}--\ref{thm:quote-eval} and
 Lemma~\ref{lem:specialization}
 & \code{ClosedProgram}, \code{Quoted} & \code{eval_program}, \code{specialize}
-& \grade{CHECKED} on fixtures; theorems analytic & C11 \textsc{Tested};\newline C16 \textsc{Sketch} \\
+& \grade{CHECKED} on fixtures; theorems analytic & C11 \textsc{Tested};\newline C16 \textsc{Proved} \\
 \code{prop:standard-succinct-sat}\newline\code{gt-10-answer-reduction.tex}
-& Transition locality (Lemma~\ref{lem:transition-window}) and succinct 3SAT
-(Theorem~\ref{thm:l-succinct-sat}) & \code{BoundedTrace}, \code{Succinct3SAT}
-& \code{bounded_trace}, \code{cook_levin} & \grade{CHECKED} two fixtures; general \grade{CITED} & C10 \textsc{Tested};\newline C19 \textsc{Sketch} \\
+& Single-head transition locality (Lemma~\ref{lem:transition-window}),
+succinct 3SAT (Theorem~\ref{thm:l-succinct-sat}) and the external fuel budget
+(Theorem~\ref{thm:external-fuel}); generic multitrack window and
+unconditional existence refuted & \code{BoundedTrace}, \code{Succinct3SAT}
+& \code{bounded_trace}, \code{cook_levin} & \grade{CHECKED} two fixtures; general \grade{CITED} & C10 \textsc{Tested};\newline C19, C23 \textsc{Proved};\newline C22c, C22d \textsc{Refuted} \\
 \code{sec:succinct-deciders}\newline\code{gt-10-answer-reduction.tex}
 & Three shared reads become five independent blocks &
-\code{SuccinctDecoupled5SAT} & \code{decouple5}, \code{pad5} & \grade{CHECKED} two fixtures; general \grade{CITED} & C10 \textsc{Tested};\newline C19 \textsc{Sketch} \\
+\code{SuccinctDecoupled5SAT} & \code{decouple5}, \code{pad5} & \grade{CHECKED} two fixtures; general \grade{CITED} & C10 \textsc{Tested};\newline C19 \textsc{Proved} \\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -1462,12 +1569,15 @@ refuted & \code{SamplerDescription} & level arithmetic in \code{compress}
 & no proof checker; TB7 prints a toy sampler hash (\code{compute_sampler})
 & \grade{CITED} & C15 \textsc{Conj.} \\
 \code{fig:halt_f}\newline\code{gt-12-compression.tex}
-& Self-application, Kleene, and YCode coincide by
-Theorems~\ref{thm:kleene-two}--\ref{thm:fixed-point-equivalence} &
+& Own-code equations for self-application and Kleene
+(Theorems~\ref{thm:kleene-two}--\ref{thm:fixed-point-equivalence}); YCode
+equation on ready arguments; pointwise coincidence of the three refuted, and
+\(D_{M,\lambda}\) not total at \(n=1\); total diagonal
+Theorem~\ref{thm:total-diagonal} &
 \code{PartialProgram}, \code{Quoted} & \code{Hole}, \code{Specialize},
 \code{Fix}/\code{YCode}, \code{fix_specialize} & \grade{CHECKED} on
 \(D_{M,\lambda}\) (TB4); theorems analytic & C11 \textsc{Tested};\newline
-C15 \textsc{Conj.};\newline C18 \textsc{Sketch} \\
+C15 \textsc{Conj.};\newline C18, C21 \textsc{Proved};\newline C22b, C22e \textsc{Refuted} \\
 \bottomrule
 \end{longtable}
 \normalsize
@@ -1558,11 +1668,16 @@ arithmetization, plus promotion through adversarial verdicts \\
 Proved analytic statements
 & PCP soundness against low-degree proofs (C5); the paper's parameter tuple
 and its amended replacement (C24); the level laws of the stage
-transformations (C7), with the former closure reading refuted (C25)
+transformations (C7), with the former closure reading refuted (C25); the
+completed language \(\mathcal L\) and its realization (C20), its semantics
+(C16), the machine/term bridge (C17), self-reference (C18), the total diagonal
+(C21), Cook--Levin for \(\mathcal L\) (C19) and its external fuel budget
+(C23), with five sketched clauses refuted (C22a--e)
 & Nothing finite: these are written, reviewed proofs, and no computation here
 re-establishes them \\
 Cited analytic leaves
-& Cook--Levin asymptotics; general Tseitin semantics;
+& Cook--Levin asymptotics for the paper's machine model (the
+\(\mathcal L\) version is C19, C23); general Tseitin semantics;
 low-degree extraction; oracularization; detyping; introspection; rigidity;
 anchored repetition; compression
 & Formal proofs over quantified machines, distributions, Hilbert spaces,
@@ -1574,7 +1689,7 @@ samples \\
 \begin{figure}[t]
 \centering
 \input{figs/fig-final-accounting.tex}
-\caption{The actual term \(\Psi_{M,\lambda}\) places its self-code hole inside the quoted call to \(\Compress\), and the amber fixed point \(D_{M,\lambda}=\operatorname{YCode}(\Psi_{M,\lambda})\) closes that hole with constant overhead.  The executable algebraic middle does not discharge the three dashed leaves: low-degree soundness, rigidity/oracularization, and gap-preserving compression.}
+\caption{The actual term \(\Psi_{M,\lambda}\) places its self-code hole inside the quoted call to \(\Compress\), and the amber fixed point \(D_{M,\lambda}=\operatorname{YCode}(\Psi_{M,\lambda})\) closes that hole with constant overhead (it is not total at \(n=1\), \texttt{C22b}; \texttt{C21} gives the total diagonal).  The executable algebraic middle does not discharge the three dashed leaves: low-degree soundness, rigidity/oracularization, and gap-preserving compression.}
 \label{fig:final-accounting}
 \end{figure}
 
@@ -1674,7 +1789,10 @@ analytic transformation is the hard requirement.
 
 The lambda reformulation removes none of the mathematically difficult leaves.
 It makes quotation, hardwiring, description size, timeout, and self-reference
-explicit in one syntax.  The polynomial IR makes the Cook--Levin-to-PCP middle
+explicit in one syntax, now completely defined and realized on a paper
+machine with the bridge, self-reference and Cook--Levin results proved
+(C16--C21, C23); the sketched diagonal \(D_{M,\lambda}\) is not total at
+\(n=1\) (C22b), and the total diagonal of C21 replaces it.  The polynomial IR makes the Cook--Levin-to-PCP middle
 visible as actual algebra, with its soundness against low-degree proofs now
 proved (C5, C24), and the CL datatype exposes the sampler level laws, now
 proved as C7 (the former fixed-level closure reading is refuted, C25).  What remains unchanged is the proof that high success in the typed
@@ -1690,6 +1808,6 @@ and the three analytic obligations still visibly open.
 \begin{figure}[H]
 \centering
 \input{figs/fig-D-final-seal.tex}
-\caption{The amber description \(D_{M,\lambda}\) completes the syntactic self-reference, but each dashed arrow still crosses into a cited analytic theorem.  Closing those low-degree, rigidity/oracularization, and gap-preservation leaves—not another finite sample—is the remaining proof task.}
+\caption{The amber description \(D_{M,\lambda}\) completes the syntactic self-reference (as a decider it is not total at \(n=1\), \texttt{C22b}; the total diagonal is \texttt{C21}), but each dashed arrow still crosses into a cited analytic theorem.  Closing those low-degree, rigidity/oracularization, and gap-preservation leaves—not another finite sample—is the remaining proof task.}
 \label{fig:D-final-seal}
 \end{figure}

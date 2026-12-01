@@ -21,9 +21,9 @@
   \node[stage, draw=focus, fill=focuslt, anchor=north west, text width=3.9cm,
         align=left, minimum height=2.0cm] (h2) at (4.5,0)
     {\textbf{\mbox{derived here,}\\\mbox{in this document}}\\[1pt]
-     \scriptsize written proofs, recorded as \code{C16}--\code{C19}};
+     \scriptsize written, reviewed proofs, \code{C16}--\code{C23}};
   \node[tag focus, anchor=north west] at ([yshift=-1.2mm]h2.south west) (t2)
-    {SKETCH --- C16--C19};
+    {PROVED --- C16--C21, C23; REFUTED --- C22a--e};
   \node[stage, draw=focus, fill=focuslt, anchor=north west, text width=3.9cm,
         align=left, minimum height=5.3cm] (b2) at ([yshift=-1.2mm]t2.south west)
     {\scriptsize
@@ -32,12 +32,14 @@
      \ref{thm:quote-eval} and Lemma~\ref{lem:specialization}
      (semantics and fuel)\\[3pt]
      \textbf{C17} Theorems~\ref{thm:tm-to-l}--\ref{thm:lambda-preservation}
-     (the simulation bridge, constants \(c_0,C_L\), exponent \(8\))\\[3pt]
+     (the simulation bridge, constants \(c_0,C_L\), exponent \(16\))\\[3pt]
      \textbf{C18} Lemma~\ref{lem:smn} and
      Theorems~\ref{thm:kleene-two}--\ref{thm:fixed-point-equivalence}
-     (self-reference, \(c_Y=3\))\\[3pt]
+     (self-reference, \(c_Y=3\)); \textbf{C21} Theorem~\ref{thm:total-diagonal}\\[3pt]
      \textbf{C19} Lemma~\ref{lem:transition-window} and
-     Theorem~\ref{thm:l-succinct-sat} (Cook--Levin for \(\mathcal L\))};
+     Theorem~\ref{thm:l-succinct-sat} (Cook--Levin for \(\mathcal L\));
+     \textbf{C23} Theorem~\ref{thm:external-fuel}; \textbf{C20}
+     Definition~\ref{def:l-complete}};
 
   % ---- column 3: machine-checked and ratcheted
   \node[checked, anchor=north west, text width=3.9cm, align=left,
@@ -59,9 +61,10 @@
   \node[fit=(b1)(b2)(b3), inner sep=0pt, draw=none] (bodies) {};
   \node[lblsm, anchor=north west, align=left, text width=12.9cm]
     at ([yshift=-4mm]bodies.south west)
-    {Every middle-column result now carries a ratchet row --- \code{C16}--\code{C19},
-     all at \textsc{sketch}: written derivation, no machine check, no converged
-     verdict.  Nothing moves rightwards by being typeset as a theorem.  A
+    {Every middle-column result carries a ratchet row --- \code{C16}--\code{C21}
+     and \code{C23} at \textsc{proved} (written proof, adversarially reviewed),
+     \code{C22a}--\code{e} at \textsc{refuted}.  A proof is not an instance check:
+     nothing moves rightwards by being typeset or proved as a theorem.  A
      middle-column result becomes a right-column one only through a test in
      \code{test/}, a mutation that turns it red, and a converged verdict in
      \code{verdicts/}.};
