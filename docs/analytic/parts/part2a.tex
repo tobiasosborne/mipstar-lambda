@@ -906,7 +906,7 @@ evaluation and administrative rules, the primitive registry is described by a
 generic polynomial contract, and the external encoding of results, the
 literal-code loader and the entry of a verifier are not fixed.  The first
 proofs of \code{C16}--\code{C19} therefore carried these choices as
-conventions (\code{C16} A--B, \code{C18} Amendments A--B) and as interface
+conventions (\code{C16} A--C, \code{C18} Amendments A--B) and as interface
 hypotheses (\code{C17}'s M, R, H, V; \code{C19}'s P).  The definition below,
 transcribed from \code{proofs/C20-L-specification.md}, fixes one complete
 language.  It is the language of every theorem of
@@ -1189,9 +1189,10 @@ map \(M\mapsto t_M\) such that for every valid \(k\)-input paper machine
 \tag{9.2}\label{eq:tm-to-l-bound}
 \]
 the all-blank output convention included.  On a divergent input no finite
-fuel gives a value.  A decider receives exactly
-\(\operatorname{enc}_5(\operatorname{bin}(n),x,y,a,b)\), whose five
-components initialize five separate input zippers.  The interface M under
+fuel gives a value.  The input is supplied in the packed single
+\(\mathsf{List}(\mathsf{Bytes})\) rail block of Definition~\ref{def:l-complete},
+\(|\operatorname{enc}|=2X+2k\) (\code{C20}); for a decider its five components
+\(\operatorname{bin}(n),x,y,a,b\) initialize five separate input zippers.  The interface M under
 which this was first proved (fixed-charge list, zipper and bit operations,
 one literal machine table, \(\mathsf{TMDelta}\) charge at most
 \(8(s+k+2)\), thunked or guard-only If) holds for the completed language
@@ -1258,12 +1259,20 @@ including failed and interrupted invocations, runs in at most \(r\)
 bounded-record instructions per charged unit, with adjacent-only input
 access and explicit acyclic outputs.
 \end{enumerate}
-Consequently a total decider term with \emph{direct} fuel schedule \(f_D(n)\)
-is a decider in the paper's sense and
+Item~2 bounds \emph{one} direct trial at a given private budget; a paper
+decider receives no schedule literal.  Consequently, if every direct call of a
+total decider term \(t\) at index \(n\) returns within fuel \(f_D(n)\), the
+doubling literal-code driver (trial budgets \(1,2,4,\ldots\)) is a decider in
+the paper's sense with
 \[
- \Time_D(n)\leq C_L(|t|+f_D(n)+1)^{16}.
+ \Time_D(n)\leq 3C'\,4^{16}\,\bigl(|t|+f_D(n)+1\bigr)^{17}
 \tag{9.4}\label{eq:decider-term-time}
 \]
+for the fixed \(C'\geq C_L\) of \code{proofs/C17-machine-term-bridge.md}
+\(\langle1\rangle5\), \(\langle2\rangle2\): with
+\(B=\max(1,|t|,f_D(n))\) there are at most \(2B+1\) trials, each, with its
+reset and the loader, of cost at most \(C'(4B)^{16}\).  An exponent-\(16\)
+total bound with the constant \(C_L\) is not claimed.
 The sketched exponent \(8\), and the exponent \(2\max\{4,1+\max_pe_p\}\)
 derived from the generic primitive contract of
 Section~\ref{sec:resource-lambda}, are not established (countermodels in
@@ -1310,7 +1319,7 @@ bidirectional quantitative bridge, including both linear description bounds.
 \begin{figure}[H]
 \centering
 \input{figs/fig-resource-dictionary.tex}
-\caption{Compiling a term costs a fixed polynomial in fuel and description size (exponent \(16\), Theorem~\ref{thm:l-to-tm}), interpreting a machine costs a fixed polynomial in time and input, and the description bounds are linear in both directions.  Naming the polynomials, rather than asserting that simulations exist, is what lets \(\lambda\)-boundedness survive the change of language.}
+\caption{Compiling a term costs a fixed polynomial in fuel and description size (exponent \(16\) per direct trial and \(17\) for the doubling driver, Theorem~\ref{thm:l-to-tm} and \eqref{eq:decider-term-time}), interpreting a machine costs a fixed polynomial in time and input, and the description bounds are linear in both directions.  Naming the polynomials, rather than asserting that simulations exist, is what lets \(\lambda\)-boundedness survive the change of language.}
 \label{fig:resource-dictionary}
 \end{figure}
 
@@ -1325,8 +1334,10 @@ above give the following dictionary.
 Paper quantity & \(\mathcal L\) counterpart & Quantitative relation \\
 \midrule
 \(\Time_D(n)\) & decider fuel \(f_D(n)\) & Term to TM:
-\(\Time_D(n)\leq C_L(|D_{\mathcal L}|+f_D(n)+1)^{16}\) in direct fuel.  TM to
-term: packed fuel \(c_0(s+k+1)T(T+|u|)\). \\
+\(C_L(|D_{\mathcal L}|+f+1)^{16}\) per direct trial at budget \(f\); with the
+doubling driver
+\(\Time_D(n)\leq3C'4^{16}(|D_{\mathcal L}|+f_D(n)+1)^{17}\)
+\eqref{eq:decider-term-time}.  TM to term: packed fuel \(c_0(s+k+1)T(T+|u|)\). \\
 \(\Time_S(n)\) & maximum sampler-mode fuel \(f_S(n)\) & Same two bounds,
 taking the maximum over the dimension, marginal, linear, and factor calls. \\
 \(|D|\) & \(|\operatorname{ser}(D_{\mathcal L})|\) & Each translation is
@@ -1695,9 +1706,11 @@ now declares \(\mathsf{self\_code}:\mathsf{Quoted}\{A\}\), so on this point
 the two agree.  The second has also been adopted: \code{DESIGN.md} \S1.1 now
 carries \(\mathrm{eval}(\operatorname{Fix}(P),u;f)=\mathrm{eval}(\mathrm{specialize}(P,\{\mathsf{self\_code}\mapsto\Quote(\operatorname{Fix}P)\}),u;f-c_Y)\)
 with \(c_Y=3\), and the TB4 rung pins it at every fuel on two machines
-(\code{verdicts/tb4-r1.md}, \code{tb4-r2.md}).  At the byte level
-\(\operatorname{Fix}\) serialises as one tag byte plus a 4-byte child count and
-no sort annotation, so the link costs \(c_{\mathrm{fix}}=5\) bytes of description.
+(\code{verdicts/tb4-r1.md}, \code{tb4-r2.md}).  Code remark: in the Julia
+byte codec \(\operatorname{Fix}\) serialises as one tag byte plus a 4-byte
+child count and no sort annotation, i.e.\ 5 bytes; this is a fact about the
+implementation, not the analytic \(c_{\rm fix}=9\) bits of
+Definition~\ref{def:l-complete} and Theorem~\ref{thm:ycode}.
 The first point was adjudicated the other way: the outer \(\Eval\) already
 runs the returned decider, and no \(\mathsf{ans}\) selector is needed because
 the project's \code{Compressor} returns only the decider.  This is a named
@@ -1710,7 +1723,12 @@ No separate
 polynomial time and is counted inside \(\mathrm{TIME}_D\) as lem:lambda
 accounts it (\code{gt-12} L578--L596); \eqref{eq:psi-ml} keeps its two
 \(\Eval\)s as a presentation and is not a repair.  The documents are now
-in lockstep on all three points.
+in lockstep on all three points.  This adjudication concerns
+\code{DESIGN.md} \S1.1 and the Julia \code{Compressor} only.  The analytic
+term \eqref{eq:psi-ml} keeps \(\mathsf{ans}\) and \(F_C\), whose size
+Theorem~\ref{thm:fixed-point-equivalence} (\code{C18}(4)) counts, unbounded
+over all sufficient \(F_C\) literals; and that term is not total at \(n=1\)
+(\code{C22b}).  The total diagonal is Theorem~\ref{thm:total-diagonal}.
 
 The complete constructor tree in Figure~\ref{fig:psi-ml} locates the single
 self-code hole inside the nested bounded evaluations.
@@ -1813,7 +1831,10 @@ strings; for \(\lambda=2^{D_0}b_M^{2C}\) (\(b_M=2+|\overline M|\), universal
 \(\operatorname{val}^*\leq1/2\) otherwise;
 \item \(e_F\) is a Kleene witness of the transformer of
 Theorem~\ref{thm:fixed-point-equivalence}; pointwise uniqueness of fixed
-points does not follow from the \code{thm:compression} contract.
+points does not follow from the \code{thm:compression} contract (a
+constructor altered only at \(\lambda=1\) on inputs with \(|V|>1\) has
+constant fixed points \(i_0,i_1\);
+\code{proofs/C21-fixed-point-presentations.md}).
 \end{enumerate}
 Only the classification is claimed, not equality of values with the paper's
 \(D^{\rm halt}\).  The verifier passed to \(\Compress\) is the paper-machine

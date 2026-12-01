@@ -232,3 +232,44 @@ the C22a paragraph). I built in place, with no interference this time (per the o
    only requires agreement where a row exists).
 7. The Julia code finding (C21 code fact) is printed in the doc. `src/` is out of lane, and the
    implementation still uses `FuelBound(n,λ)`.
+
+## Repair r1 (verdict `verdicts/analytic-doc-proofs-r1.md`, FAIL(AD-r1-1) + AD-r1-2..7)
+
+I re-read `part2a.tex` from disk first; brief 131's redraws of `fig-exponent-ladder` and
+`fig-lambda-preservation` are untouched.
+
+- **AD-r1-1 (MAJOR)**, `docs/analytic/parts/part2a.tex:1262–1276`. (9.4) is restated as the
+  **doubling-driver bound**, chosen because it is the bound C17's reverse direction actually
+  proves (`proofs/C17-machine-term-bridge.md` ⟨1⟩5, ⟨2⟩2):
+  - `Time_D(n) <= 3C'4^16(|t|+f_D(n)+1)^17`, for the fixed `C' >= C_L`, with
+    `B=max(1,|t|,f_D(n))`, at most `2B+1` trials, each costing `C'(4B)^16`;
+  - the text also says that item 2 bounds only one direct trial, and that an exponent-16 total
+    bound with `C_L` is not claimed.
+
+  The matching changes elsewhere:
+  - Dictionary cell `part2a.tex:1336–1339`: the per-trial bound `C_L(|D|+f+1)^16` at budget
+    `f`, plus the doubling-driver bound (9.4).
+  - `figs/fig-resource-dictionary.tex:28`: the same `3C'4^16(…)^17` bound, since my phase-B
+    `^{16}` there had the same defect.
+  - Caption `part2a.tex:1322`: "exponent 16 per direct trial and 17 for the doubling driver".
+- **AD-r1-2**, `part2a.tex:909`: "C16 A--B" → "C16 A--C".
+- **AD-r1-3**, `part2a.tex:1709–1713`: the Julia 5-byte Fix size is relabelled "Code remark: in
+  the Julia byte codec … 5 bytes; … not the analytic c_fix=9 bits of Def. 8.6 / Thm 10.3".
+- **AD-r1-4**, `part2a.tex:1726–1732`: added that the adjudication concerns `DESIGN.md` §1.1
+  and the Julia `Compressor` only. The analytic term (10.4) keeps `ans` and `F_C`. C18(4)
+  counts the size of `F_C` and records that it is unbounded over all sufficient literals. The
+  term is not total at n=1 (C22b); the total diagonal is Thm `thm:total-diagonal`.
+- **AD-r1-5**, `docs/analytic/parts/part2b.tex:243` (caption of `fig:miniature`): added
+  "Schematic: rows are those of the single-head simulator U (Lemma 11.1), not CEK
+  configurations".
+- **AD-r1-6**, `part2a.tex:1833–1837` (Thm `thm:total-diagonal` (iii)): added C21's uniqueness
+  counterexample, a constructor altered only at λ=1 on inputs with |V|>1 having constant fixed
+  points i_0, i_1, with a pointer to the proof.
+- **AD-r1-7**, `part2a.tex:1192–1195` (Thm `thm:tm-to-l`): the input is now named as the
+  packed single List(Bytes) rail block of Def. 8.6, with |enc|=2X+2k (C20); the five decider
+  components still initialize five zippers.
+
+Build: I ran `pdflatex -interaction=nonstopmode -halt-on-error analytic-underpinnings.tex`
+three times in `docs/analytic/`:
+- exit 0 on every pass, **105 pages**;
+- **0 undefined references or citations**, no Rerun request, 0 overfull boxes.
