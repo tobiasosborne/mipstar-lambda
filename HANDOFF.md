@@ -56,8 +56,6 @@ is the original mandate. Session history is in `worklog/` and the git log.
 - Analytic document: status chips and statements once the proof campaign ends.
 - `README.md` describes an earlier state (989 assertions, 97 mutants, 27 verdicts) and the
   old review loop.
-- Remote branches `wip/tb7-brief80`, `wip/tb1-tb2-repair-r1` and
-  `claude/project-familiarization-4v0ail` are merged or superseded and can be deleted.
 
 ## Future directions (user + orchestrator discussion, 2026-09-27)
 Premise (user): nobody has implemented these constructions before, so an executable version is a place to look for new insight. **Status of everything below: DISCUSSION, not claims.** It is the orchestrator's reasoning from general knowledge and from the TB0 parameters, NOT re-derived from `ground-truth/`; nothing here may enter `claims/CLAIMS.md` or a document before it is checked against the gt slices and, where it touches the literature, a literature search.
