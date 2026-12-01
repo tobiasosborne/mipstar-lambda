@@ -19,3 +19,5 @@ Applied C21-r1-1 through C21-r1-4 from `verdicts/proof-C21-r1.md`. The Julia clo
 Applied C22-r1-1 through C22-r1-4. Clause (ii) names C18(4) as the proved machine replacement and checks the one-unit cap under both C16 and C20. Clause (iii-a) quantifies over direct multitape encodings and identifies C19(1) as the single-head existence result. Clause (iv) states the three operational features behind the counterexample and locates its exact costs in C20 §3.
 
 Applied C23-r1-1 through C23-r1-4. The proof records its dependency on C20 and C20’s round-one PASS-WITH-NITS, states the cursor-to-suffix invariant, counts XOR in the AND/OR/NOT basis and uses direct Apply for the index-one simulation. The authorized rows are C22a–e (REFUTED) and C23 (PROVED conditional on C20 as stated). See `verdicts/proof-C22-C23-r1.md`.
+
+C23 is now PROVED unconditionally. Section 7 of `verdicts/proof-C16-C19-C20inst-r1.md` confirms that C20 is PROVED (`verdicts/proof-C20-r1.md`) and discharges the condition.
